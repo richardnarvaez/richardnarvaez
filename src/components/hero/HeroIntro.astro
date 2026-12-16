@@ -102,24 +102,22 @@ const words = ["thinking...", "building...", "drawing..."].map((word) => [...wor
 </section>
 
 <script is:inline>
-  // Set before first paint. CSS completes the entrance even if the module is slow.
-  if (!location.hash && !scrollY && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    try {
-      if (!sessionStorage.getItem("hero-played")) {
-        sessionStorage.setItem("hero-played", "1")
-        const root = document.documentElement
-        const cursor = document.querySelector(".hero__cursor")
-        const box = cursor.getBoundingClientRect()
-        cursor.style.setProperty("--from-x", (innerWidth - box.width) / 2 - box.left + "px")
-        cursor.style.setProperty("--from-y", (innerHeight - box.height) / 2 - box.top + "px")
-        root.classList.add("intro")
-        const finish = () => root.classList.remove("intro")
-        addEventListener("scroll", finish, { once: true })
-        addEventListener("pointerdown", finish, { once: true })
-        addEventListener("keydown", finish, { once: true })
-        setTimeout(finish, 1450)
-      }
-    } catch {}
+  if ((!location.hash || location.hash === "#home") && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const root = document.documentElement
+    const cursor = document.querySelector(".hero__cursor")
+    const box = cursor.getBoundingClientRect()
+    cursor.style.setProperty("--from-x", (innerWidth - box.width) / 2 - box.left + "px")
+    cursor.style.setProperty("--from-y", (innerHeight - box.height) / 2 - box.top + "px")
+    root.classList.add("intro")
+    const controller = new AbortController()
+    function finish() {
+      root.classList.remove("intro")
+      controller.abort()
+    }
+    for (const event of ["pointerdown", "keydown", "wheel", "touchstart"]) {
+      addEventListener(event, finish, { signal: controller.signal, passive: true })
+    }
+    setTimeout(finish, 1450)
   }
 </script>
 

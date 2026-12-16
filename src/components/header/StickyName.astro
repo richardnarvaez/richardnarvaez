@@ -3,21 +3,43 @@ import GradualBlur from "../ui/GradualBlur.astro"
 import { siteName } from "../../site.config"
 
 const destinations = [
-  { id: "home", label: "Home", path: "M3 10 12 3l9 7v10H15v-7H9v7H3Z" },
-  { id: "profile", label: "Profile", path: "M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 21a8 7 0 0 1 16 0" },
-  { id: "work", label: "Work", path: "M3 7h18v13H3z M8 7V4h8v3M3 12q9 4 18 0M12 13v2" },
-  { id: "lab", label: "Lab", path: "M9 3h6M10 3v6L4 19q-1 2 2 2h12q3 0 2-2L14 9V3M8 13h8" },
-  { id: "gallery", label: "Gallery", path: "M3 4h18v16H3zM3 17l6-6 5 5 3-3 4 4M16 8h.1" },
+  {
+    id: "home", label: "Home",
+    path: "M3 11Q3 9 5 7.5L10 3.5Q12 2 14 3.5L19 7.5Q21 9 21 11V18Q21 21 18 21H15V16A3 3 0 0 0 9 16V21H6Q3 21 3 18Z",
+  },
+  {
+    id: "profile", label: "Profile",
+    path: "M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 19C4 11 20 11 20 19Q20 21 17 21H7Q4 21 4 19Z",
+  },
+  {
+    id: "work", label: "Work",
+    path: "M6 7H18Q22 7 22 11V17Q22 21 18 21H6Q2 21 2 17V11Q2 7 6 7Z",
+    detail: "M8 7V6Q8 3 11 3H13Q16 3 16 6V7",
+    inset: "M3 12Q12 16 21 12M12 13V15",
+  },
+  {
+    id: "lab", label: "Lab",
+    path: "M9 3H15V9L20 17Q22 21 17 21H7Q2 21 4 17L9 9Z",
+    detail: "M8 3H16",
+    inset: "M7 14Q10 12 12 14T17 14",
+  },
+  {
+    id: "gallery", label: "Gallery",
+    path: "M8 3H16Q21 3 21 8V16Q21 21 16 21H8Q3 21 3 16V8Q3 3 8 3Z",
+    inset: "M4 16L8 12Q9 11 10 12L14 16L16 14Q17 13 18 14L20 16M15.5 8.5h.2",
+  },
 ]
 ---
 <a class="signature" href="#home">{siteName.toLowerCase().replaceAll(" ", ".")}</a>
 <div class="dock">
   <GradualBlur position="bottom" height="100%" strength={1.3} />
   <nav aria-label="Main navigation">
-    {destinations.map(({ id, label, path }) => (
+    {destinations.map(({ id, label, path, detail, inset }) => (
       <a href={'#' + id} aria-label={label}>
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d={path} />
+          <path class="shape" d={path} />
+          {detail && <path d={detail} />}
+          {inset && <path class="inset" d={inset} />}
         </svg>
         <span>{label}</span>
       </a>
@@ -109,6 +131,8 @@ const destinations = [
     background: #ffffff10;
     color: white;
   }
+  nav a:is([aria-current], :hover, :focus-visible) .shape { fill: currentColor; }
+  nav a:is([aria-current], :hover, :focus-visible) .inset { stroke: #282836; }
   nav a[aria-current] svg { color: #ff8869; }
   nav span {
     font-size: 11px;

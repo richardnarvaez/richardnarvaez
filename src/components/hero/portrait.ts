@@ -10,6 +10,8 @@ export function initPortrait(hero: HTMLElement) {
   const reduced = matchMedia("(prefers-reduced-motion: reduce)")
   const glyphs = "·:+*2=ER#"
   const cells: { x: number, y: number, ink: number, seed: number }[] = []
+  let bounds = { left: 0, top: 0, width: 0, height: 0 }
+  let reveal = 0
   let face = { x: 0, y: 0 }
   let pointer: typeof face | undefined
   let light = face
@@ -29,6 +31,7 @@ export function initPortrait(hero: HTMLElement) {
     const position = parseFloat(getComputedStyle(photo).objectPosition) / 100
     const left = (width - 2000 * scale) * position
     const top = (height - 1445 * scale) / 2
+    bounds = { left, top, width: 2000 * scale, height: 1445 * scale }
     face = { x: left + 1380 * scale, y: top + 762 * scale }
     light = face
     radius = Math.min(190, Math.max(110, width * 0.15))
@@ -64,8 +67,26 @@ export function initPortrait(hero: HTMLElement) {
     light = { x: light.x + (target.x - light.x) * follow, y: light.y + (target.y - light.y) * follow }
     const x = light.x + (pointer ? 0 : Math.sin(time * 0.84) * 24)
     const y = light.y + (pointer ? 0 : Math.cos(time * 1.1) * 15)
-    const size = radius * (pointer ? 1 : 0.68 + Math.sin(time * 1.6) * 0.07)
+    reveal += ((pointer ? 1 : 0) - reveal) * 0.14
+    const size = radius * (0.7 + reveal * 0.78 + Math.sin(time * 1.6) * 0.06)
     ctx.clearRect(0, 0, canvas.width, canvas.height)
+    // Resolve the glyphs into the original full-resolution drawing at the light's core.
+    ctx.save()
+    ctx.beginPath()
+    ctx.arc(x, y, size, 0, Math.PI * 2)
+    ctx.clip()
+    ctx.drawImage(mask, bounds.left, bounds.top, bounds.width, bounds.height)
+    ctx.globalCompositeOperation = "source-in"
+    const ink = ctx.createRadialGradient(x, y, 0, x, y, size)
+    ink.addColorStop(0, "#fff4d8")
+    ink.addColorStop(0.34, "#ffad75")
+    ink.addColorStop(0.58, "#ff814a99")
+    ink.addColorStop(0.8, "#87caff00")
+    ctx.globalAlpha = 0.14 + reveal * 0.86
+    ctx.fillStyle = ink
+    ctx.fillRect(x - size, y - size, size * 2, size * 2)
+    ctx.restore()
+
     const glow = ctx.createRadialGradient(x, y, 0, x, y, size)
     glow.addColorStop(0, "#ff9c5066")
     glow.addColorStop(0.42, "#ff784027")
@@ -79,6 +100,8 @@ export function initPortrait(hero: HTMLElement) {
       const pulse = Math.sin(time * 3 + cell.seed * 30)
       const density = Math.min(1, cell.ink * 3)
       ctx.globalAlpha = (1 - distance ** 2) ** 2 * (0.23 + density * 0.77) * (0.87 + pulse * 0.13)
+      // Keep the animated characters concentrated at the edge as the line emerges.
+      ctx.globalAlpha *= 1 - reveal * Math.max(0, 0.84 - distance * 1.5)
       ctx.fillStyle = distance > 0.43 ? "#91cdff" : cell.seed < 0.4 ? "#ffab72" : "#fff5da"
       const glyph = Math.floor(cell.seed * 63 + time * (1 + cell.seed * 2)) % glyphs.length
       ctx.fillText(density < 0.1 ? "·" : glyphs[glyph], cell.x, cell.y)
@@ -98,7 +121,8 @@ export function initPortrait(hero: HTMLElement) {
     const box = hero.getBoundingClientRect()
     const x = event.clientX - box.left
     const y = event.clientY - box.top
-    if (event.pointerType !== "touch" && !pointer && Math.hypot(x - face.x, y - face.y) > radius * 1.35) return
+    // The head hints at the interaction, but the whole drawing is discoverable.
+    if (!pointer && x < bounds.left + bounds.width * 0.3) return
     const entering = !pointer
     pointer = { x, y }
     if (entering) refresh()
@@ -123,6 +147,7 @@ export function initPortrait(hero: HTMLElement) {
     reduced.addEventListener("change", () => {
       pointer = undefined
       light = face
+      reveal = 0
       refresh()
     })
     document.addEventListener("visibilitychange", refresh)
