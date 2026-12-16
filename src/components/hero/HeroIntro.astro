@@ -1,14 +1,14 @@
 ---
 import ArrowFigma from "../icons/ArrowFigma.astro"
 import GradualBlur from "../ui/GradualBlur.astro"
-import { siteName, projectVersionLabel } from "../../site.config"
+import { siteName } from "../../site.config"
 
 // Words cycling inside the selection. They stack in one grid cell, so the box
 // always measures the widest and never resizes.
 const words = ["thinking...", "building...", "drawing..."].map((word) => [...word])
 ---
 
-<section class="hero" aria-labelledby="hero-title">
+<section class="hero" id="home" aria-labelledby="hero-title">
   <div class="hero__bg" aria-hidden="true">
     <img
       src="/images/home/bg-header.webp"
@@ -21,20 +21,7 @@ const words = ["thinking...", "building...", "drawing..."].map((word) => [...wor
     />
   </div>
 
-  {/*
-    Hand sketches over the photo, same ratio so they line up pixel for pixel.
-    At rest they are nearly invisible; an orange torch reveals them.
-  */}
-  <div class="hero__sketch" aria-hidden="true">
-    <div class="hero__sketch-base"></div>
-    <div class="hero__sketch-torch">
-      <div class="hero__sketch-lit">
-        <div class="hero__sketch-glow"><div class="hero__sketch-ink"></div></div>
-        <div class="hero__sketch-ink hero__sketch-ink--core"></div>
-      </div>
-    </div>
-  </div>
-
+  <canvas class="hero__ascii" aria-hidden="true"></canvas>
   {/*
     Progressive blur under the text: strongest at the left edge, gone by 45%,
     so photo and sketch read clean on the right.
@@ -58,10 +45,10 @@ const words = ["thinking...", "building...", "drawing..."].map((word) => [...wor
 
   {/* No rails or markers: the hero is full bleed; the frame starts at 01. */}
   <div class="bp-inner hero__inner">
-    <p class="hero__eyebrow label">Portfolio — {projectVersionLabel}</p>
+    <p class="hero__eyebrow label">Product Engineer</p>
 
     <h1 id="hero-title" class="hero__title">
-      <span class="sr-only">{siteName} — creative human thinking</span>
+      <span class="sr-only">{siteName} — Product Engineer · Creative Human</span>
 
       <span class="hero__line hero__line--creative" aria-hidden="true">
         Creative
@@ -86,7 +73,9 @@ const words = ["thinking...", "building...", "drawing..."].map((word) => [...wor
         </span>
       </span>
 
-      <span class="hero__selection" aria-hidden="true">
+    </h1>
+    <div class="hero__tools">
+      <button type="button" class="hero__selection" aria-label="Change word">
         <span class="hero__line hero__line--thinking">
           <span class="hero__slot">
             {words.map((chars, i) => (
@@ -103,110 +92,92 @@ const words = ["thinking...", "building...", "drawing..."].map((word) => [...wor
         <span class="hero__handle hero__handle--tr"></span>
         <span class="hero__handle hero__handle--bl"></span>
         <span class="hero__handle hero__handle--br"></span>
-
-        {/*
-          Rotation handle, a few px outside the bottom-right corner, the way the
-          items in Just a Brain show theirs. Only visible while the selection turns.
-        */}
-        <svg class="hero__selection-rotate" viewBox="0 0 28 28" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M23.66 11.41 A10 10 0 0 1 11.41 23.66" stroke="#fff" stroke-width="2" />
-        </svg>
-        <span class="hero__cursor">
+      </button>
+      <button type="button" class="hero__cursor" aria-label="Play with the selection">
           <ArrowFigma class="hero__cursor-arrow" />
           <span class="hero__cursor-label">{siteName}</span>
-        </span>
-      </span>
-    </h1>
+      </button>
+    </div>
   </div>
 </section>
 
+<script is:inline>
+  // Set before first paint. CSS completes the entrance even if the module is slow.
+  if (!location.hash && !scrollY && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    try {
+      if (!sessionStorage.getItem("hero-played")) {
+        sessionStorage.setItem("hero-played", "1")
+        const root = document.documentElement
+        const cursor = document.querySelector(".hero__cursor")
+        const box = cursor.getBoundingClientRect()
+        cursor.style.setProperty("--from-x", (innerWidth - box.width) / 2 - box.left + "px")
+        cursor.style.setProperty("--from-y", (innerHeight - box.height) / 2 - box.top + "px")
+        root.classList.add("intro")
+        const finish = () => root.classList.remove("intro")
+        addEventListener("scroll", finish, { once: true })
+        addEventListener("pointerdown", finish, { once: true })
+        addEventListener("keydown", finish, { once: true })
+        setTimeout(finish, 1450)
+      }
+    } catch {}
+  }
+</script>
+
 <script>
-  // Word swap on the right: the drag is one 13s take, and the letters cross-fade
-  // when the selection lands, when it straightens, and when it lands for good.
-  // Hooked to the CSS animation, so it never drifts; offsets mirror heroDrag.
-  const selection = document.querySelector<HTMLElement>(".hero__selection")
-  const slotWords = [...document.querySelectorAll<HTMLElement>(".hero__word")]
-
-  if (selection && slotWords.length > 1) {
-    const SWAPS_MS = [2200, 11400, 12800]
-    let index = 0
-
-    const swap = () => {
-      slotWords[index].classList.remove("is-active")
-      index = (index + 1) % slotWords.length
-      slotWords[index].classList.add("is-active")
-    }
-
-    selection.addEventListener("animationstart", (event: AnimationEvent) => {
-      if (!event.animationName.includes("heroDrag")) return
-      for (const ms of SWAPS_MS) setTimeout(swap, ms)
-    })
-
-    // Once the take is over the word is yours: a click cycles it, and with a
-    // pointer you can pick the selection up. It follows the hand, and on release
-    // springs back to the ghost left at its spot; the word swaps when it lands.
-    // Pointer only, on purpose: the h1 already reads the sentence to assistive
-    // tech, and a focusable control inside an aria-hidden span would be worse.
-    const handOver = () => {
-      selection.closest(".hero")?.classList.add("is-done")
-
-      let dragged = false
-      selection.addEventListener("click", () => {
-        if (!dragged) swap()
-      })
-      if (!matchMedia("(hover: hover)").matches) return
-
-      let from: { x: number; y: number } | null = null
-      const moveTo = (dx: number, dy: number) => {
-        selection.style.setProperty("--dx", `${dx}px`)
-        selection.style.setProperty("--dy", `${dy}px`)
-      }
-      selection.addEventListener("pointerdown", (event) => {
-        if (event.button !== 0) return
-        from = { x: event.clientX, y: event.clientY }
-        // Capture can throw if the pointer went away between events; the drag still works.
-        try {
-          selection.setPointerCapture(event.pointerId)
-        } catch {}
-        selection.classList.add("is-dragging")
-        event.preventDefault()
-      })
-      selection.addEventListener("pointermove", (event) => {
-        if (!from) return
-        const dx = event.clientX - from.x
-        const dy = event.clientY - from.y
-        // Under 4px it is a click, and the click handler takes it.
-        if (Math.hypot(dx, dy) > 4) dragged = true
-        moveTo(dx, dy)
-      })
-      const release = () => {
-        if (!from) return
-        from = null
-        selection.classList.remove("is-dragging")
-        if (dragged) selection.classList.add("is-returning")
-        moveTo(0, 0)
-        // The click that follows a real drag must not swap too.
-        setTimeout(() => (dragged = false), 0)
-      }
-      selection.addEventListener("pointerup", release)
-      selection.addEventListener("pointercancel", release)
-      selection.addEventListener("transitionend", (event) => {
-        if (event.propertyName !== "translate" || event.pseudoElement) return
-        if (!selection.classList.contains("is-returning")) return
-        selection.classList.remove("is-returning")
-        swap()
-      })
-    }
-    selection.addEventListener("animationend", (event: AnimationEvent) => {
-      if (event.animationName.includes("heroDrag")) handOver()
-    })
-    // No take with reduced motion, so nothing to wait for.
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) handOver()
+  import { initPortrait } from "./portrait"
+  const hero = document.querySelector<HTMLElement>("#home")!
+  initPortrait(hero)
+  const cursor = hero.querySelector<HTMLButtonElement>(".hero__cursor")!
+  const selection = hero.querySelector<HTMLButtonElement>(".hero__selection")!
+  const words = [...selection.querySelectorAll<HTMLElement>(".hero__word")]
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)")
+  let index = 0
+  function swap() {
+    words[index].classList.remove("is-active")
+    index = (index + 1) % words.length
+    words[index].classList.add("is-active")
   }
 
-  // Where "AI" sits inside the word, in the word's own coordinates: the fixed
-  // reveal blob grows from there. Measured on every device, since it does not
-  // depend on the pointer.
+  cursor.addEventListener("click", () => {
+    swap()
+    if (!reduced.matches) {
+      selection.animate([
+        { transform: "none" },
+        { transform: "translate(14px, 5px) rotate(-8deg)", offset: 0.35 },
+        { transform: "translate(-2px, 0) rotate(2deg)", offset: 0.78 },
+        { transform: "none" },
+      ], { duration: 640, easing: "ease-in-out" })
+    }
+  })
+
+  let origin: { x: number, y: number } | undefined
+  let dragged = false
+  selection.addEventListener("click", (event) => {
+    if (!dragged || !event.detail) swap()
+  })
+  selection.addEventListener("pointerdown", (event) => {
+    if (event.button || !event.isPrimary) return
+    dragged = false
+    if (event.pointerType === "touch" || reduced.matches) return
+    origin = { x: event.clientX, y: event.clientY }
+    selection.setPointerCapture(event.pointerId)
+  })
+  selection.addEventListener("pointermove", (event) => {
+    if (!origin || !selection.hasPointerCapture(event.pointerId)) return
+    const dx = event.clientX - origin.x
+    const dy = event.clientY - origin.y
+    if (!dragged && Math.hypot(dx, dy) < 4) return
+    dragged = true
+    selection.classList.add("is-dragging")
+    selection.style.translate = dx + "px " + dy + "px"
+  })
+  selection.addEventListener("lostpointercapture", () => {
+    origin = undefined
+    selection.classList.remove("is-dragging")
+    selection.style.translate = ""
+    if (dragged) swap()
+  })
+
   const wordLine = document.querySelector<HTMLElement>(".hero__line--human")
   const wordBase = wordLine?.querySelector<HTMLElement>(".hero__human--base")
   const letterA = wordBase?.querySelector<HTMLElement>(".hero__letter--keep")
@@ -219,130 +190,26 @@ const words = ["thinking...", "building...", "drawing..."].map((word) => [...wor
       wordLine.style.setProperty("--ax", `${((a.left + n.right) / 2 - box.left).toFixed(1)}px`)
       wordLine.style.setProperty("--ay", `${((a.top + a.bottom) / 2 - box.top).toFixed(1)}px`)
     }
+    centreAI()
     document.fonts.ready.then(centreAI)
     addEventListener("resize", centreAI)
-  }
-
-  // The variables live on .hero: both the sketches and HUMAN read them.
-  const hero = document.querySelector<HTMLElement>(".hero")
-  const wantsMotion =
-    matchMedia("(hover: hover)").matches && !matchMedia("(prefers-reduced-motion: reduce)").matches
-
-  if (hero && wantsMotion) {
-    // Three blobs with different inertias: the main one and two that lag behind.
-    const blobs = [
-      { ease: 0.14, x: 0, y: 0, vx: "--tx", vy: "--ty" },
-      { ease: 0.06, x: 0, y: 0, vx: "--tx2", vy: "--ty2" },
-      { ease: 0.036, x: 0, y: 0, vx: "--tx3", vy: "--ty3" },
-      { ease: 0.022, x: 0, y: 0, vx: "--tx4", vy: "--ty4" },
-    ]
-    // Sketch parallax: shifts up to ±PARALLAX px depending on where the pointer sits.
-    const PARALLAX = 14
-    const parallax = { ease: 0.05, x: 0, y: 0, tx: 0, ty: 0 }
-    let targetX = 0
-    let targetY = 0
-    let frame = 0
-
-    const aim = (event: PointerEvent) => {
-      const box = hero.getBoundingClientRect()
-      targetX = event.clientX - box.left
-      targetY = event.clientY - box.top
-      parallax.tx = (targetX / box.width - 0.5) * 2 * PARALLAX
-      parallax.ty = (targetY / box.height - 0.5) * 2 * PARALLAX
-    }
-
-    const tick = () => {
-      let pending = 0
-      for (const b of blobs) {
-        b.x += (targetX - b.x) * b.ease
-        b.y += (targetY - b.y) * b.ease
-        hero.style.setProperty(b.vx, `${b.x.toFixed(1)}px`)
-        hero.style.setProperty(b.vy, `${b.y.toFixed(1)}px`)
-        pending += Math.abs(targetX - b.x) + Math.abs(targetY - b.y)
-      }
-      parallax.x += (parallax.tx - parallax.x) * parallax.ease
-      parallax.y += (parallax.ty - parallax.y) * parallax.ease
-      hero.style.setProperty("--px", `${parallax.x.toFixed(2)}px`)
-      hero.style.setProperty("--py", `${parallax.y.toFixed(2)}px`)
-      pending += Math.abs(parallax.tx - parallax.x) + Math.abs(parallax.ty - parallax.y)
-      frame = pending < 0.5 ? 0 : requestAnimationFrame(tick)
-    }
-
-    const wake = () => {
-      if (!frame) frame = requestAnimationFrame(tick)
-    }
-
-    hero.addEventListener("pointerenter", (event) => {
-      if (event.pointerType === "touch") return
-      aim(event)
-      // Born right under the pointer, without sliding in from the last position.
-      for (const b of blobs) {
-        b.x = targetX
-        b.y = targetY
-      }
-      hero.classList.add("is-lit")
-      wake()
-    })
-
-    hero.addEventListener("pointermove", (event) => {
-      if (event.pointerType === "touch") return
-      aim(event)
-      wake()
-    })
-
-    hero.addEventListener("pointerleave", () => {
-      hero.classList.remove("is-lit")
-    })
   }
 </script>
 
 <style>
   .hero {
-    /*
-      Torch: box (must fit the trail), blob diameter and the four positions,
-      in container units so it scales with the hero.
-    */
     --blob: url("/images/home/torch-blob.png");
-    --torch-box: 64rem;
     --blob-1: 36rem;
     --blob-2: 28rem;
     --blob-3: 21rem;
     --blob-4: 15rem;
-    --tx: 0px;
-    --ty: 0px;
-    --tx2: 0px;
-    --ty2: 0px;
-    --tx3: 0px;
-    --ty3: 0px;
-    --tx4: 0px;
-    --ty4: 0px;
-    /* Sketch parallax against the photo, written by the script. */
-    --px: 0px;
-    --py: 0px;
-    /*
-      The words wait for the photo. It used to be background, photo and text all
-      at once on the first frame, which read as a flash rather than an entrance.
-      Every delay below is measured from here, so the cadence is one number.
-    */
-    --enter: 0.6s;
-    /* The take: drag, cursor path, handle and the final AI reveal run on this clock. */
-    --take: 13s;
-    --take-at: calc(var(--enter) + 0.9s);
-    /* The rest: a beat after the take, the cursor goes on hold and the light comes up, together. */
-    --rest: 1.6s;
-    --rest-ease: cubic-bezier(0.45, 0, 0.2, 1);
-    --rest-at: calc(var(--take-at) + var(--take) + 0.8s);
-
+    --rest: 0s;
+    --rest-at: 0s;
+    --rest-ease: ease-in-out;
     position: relative;
     display: flex;
     font-family: var(--font-bellota);
     align-items: center;
-    /*
-      svh, never dvh: on iPhone the dynamic viewport grows as the URL bar
-      collapses and the whole hero would resize mid-scroll. svh is the small
-      viewport, the one with the bar showing, so it fills the first screen and
-      then never moves.
-    */
     min-height: 100svh;
     overflow: hidden;
     isolation: isolate;
@@ -364,9 +231,16 @@ const words = ["thinking...", "building...", "drawing..."].map((word) => [...wor
     width: 100%;
     height: 100%;
     object-fit: cover;
-    opacity: 0;
-    transform: scale(1.06);
-    animation: heroBgSettle 1.2s var(--ease-out) forwards;
+    opacity: 0.46;
+    object-position: 63% center;
+  }
+  .hero__ascii {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    pointer-events: none;
   }
 
   /* Fades the photo into the background, top and bottom, symmetrically. */
@@ -403,156 +277,6 @@ const words = ["thinking...", "building...", "drawing..."].map((word) => [...wor
       transparent 100%
     );
   }
-
-  /*
-    Sketch layer: the WebP is an ALPHA mask and CSS paints the colour.
-
-    Two traps are baked in, both fixed by measurement: alpha and not luminance,
-    because Safari ignores luminance masks on raster images; and the torch is a
-    PNG rasterised at build, not an SVG filter, which the browser re-rasterised
-    on every pointer move.
-
-    `base` shows only on touch or reduced-motion; `torch` follows the pointer
-    while the sketch inside shifts the opposite way, pinning it to the photo.
-  */
-  .hero__sketch {
-    --sketch: url("/images/home/bg-header-lineas-mask.webp");
-    /* The same sketch pre-blurred at build: neon halo with no runtime filter. */
-    --sketch-glow: url("/images/home/bg-header-lineas-glow.webp");
-
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    container-type: size;
-    pointer-events: none;
-    /* Same settle as the background photo, so they do not drift apart on entry. */
-    transform: scale(1.06);
-    opacity: 0;
-    animation:
-      heroSketchSettle 1.4s var(--ease-out) forwards,
-      heroSketchIn 1s var(--ease-out) 0.2s forwards;
-  }
-
-  .hero__sketch-base,
-  .hero__sketch-ink {
-    position: absolute;
-    inset: 0;
-    mask-image: var(--sketch);
-    mask-size: cover;
-    mask-position: center;
-    mask-repeat: no-repeat;
-  }
-
-  /* Does not exist with a pointer: the sketch only shows under the torch. */
-  .hero__sketch-base {
-    display: none;
-  }
-
-  .hero__sketch-torch {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: var(--torch-box);
-    height: var(--torch-box);
-    translate: calc(var(--tx) - var(--torch-box) / 2) calc(var(--ty) - var(--torch-box) / 2);
-    scale: 0.6;
-    opacity: 0;
-    /* Fully off at rest, neither painted nor composited; returns on entry. */
-    visibility: hidden;
-    overflow: clip;
-    contain: paint;
-    /* Four liquid blobs: the main one centred, the rest trailing behind. */
-    mask-image: var(--blob), var(--blob), var(--blob), var(--blob);
-    mask-repeat: no-repeat;
-    mask-size:
-      var(--blob-1) var(--blob-1),
-      var(--blob-2) var(--blob-2),
-      var(--blob-3) var(--blob-3),
-      var(--blob-4) var(--blob-4);
-    mask-position:
-      center,
-      calc(50% + (var(--tx2) - var(--tx))) calc(50% + (var(--ty2) - var(--ty))),
-      calc(50% + (var(--tx3) - var(--tx))) calc(50% + (var(--ty3) - var(--ty))),
-      calc(50% + (var(--tx4) - var(--tx))) calc(50% + (var(--ty4) - var(--ty)));
-    transition:
-      opacity 480ms ease,
-      scale 640ms var(--ease-out),
-      visibility 0s linear 480ms;
-    will-change: translate, opacity;
-  }
-
-  .hero.is-lit .hero__sketch-torch {
-    opacity: 1;
-    scale: 1;
-    visibility: visible;
-    transition-delay: 0s;
-  }
-
-  /* Warm torch light over the photo itself. */
-  .hero__sketch-torch::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(circle calc(var(--blob-1) / 2) at center, rgb(var(--accent-rgb) / 0.14), transparent 100%);
-  }
-
-  /* Hero size in container units, translated inverse to the torch. */
-  .hero__sketch-lit {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100cqw;
-    height: 100cqh;
-    /* Translucent: reads as drawn over the photo without taking over. */
-    opacity: 0.7;
-    translate: calc(var(--torch-box) / 2 - var(--tx) + var(--px)) calc(var(--torch-box) / 2 - var(--ty) + var(--py));
-    will-change: translate;
-  }
-
-  /*
-    Halo: orange ink masked with the pre-blurred sketch, generated at build.
-    No runtime filter, so it composes on the GPU.
-  */
-  .hero__sketch-glow {
-    position: absolute;
-    inset: 0;
-    opacity: 0.9;
-  }
-
-  .hero__sketch-glow .hero__sketch-ink {
-    mask-image: var(--sketch-glow);
-    background: var(--page-accent);
-  }
-
-  /* Tube core: lighter than the halo, like real neon. */
-  .hero__sketch-ink--core {
-    background: #ffb59e;
-  }
-
-  @keyframes heroSketchSettle {
-    to {
-      transform: scale(1);
-    }
-  }
-
-  /* No pointer or no motion: no torch, the sketch stays faint and still. */
-  @media (hover: none), (prefers-reduced-motion: reduce) {
-    .hero__sketch-torch {
-      display: none;
-    }
-
-    .hero__sketch-base {
-      display: block;
-      background: rgba(255, 255, 255, 0.1);
-    }
-
-    .hero__sketch {
-      animation: none;
-      transform: none;
-    }
-  }
-
-  /* Stretched to the hero's full height so the rails run edge to edge. */
   .hero__inner {
     border-inline-color: transparent; /* mismo ancho útil que el resto, sin línea */
     align-self: stretch;
@@ -567,8 +291,7 @@ const words = ["thinking...", "building...", "drawing..."].map((word) => [...wor
     font-size: 0.65rem;
     letter-spacing: 0.32em;
     text-transform: uppercase;
-    color: rgb(var(--text-rgb) / 0.5);
-    animation: heroRise 0.7s var(--ease-out) var(--enter) both;
+    color: rgb(var(--text-rgb) / 0.82);
   }
 
   .hero__title {
@@ -583,14 +306,12 @@ const words = ["thinking...", "building...", "drawing..."].map((word) => [...wor
 
   .hero__line {
     display: block;
-    animation: heroRise 0.9s var(--ease-out) var(--enter) both;
   }
 
   .hero__line--creative {
     font-size: clamp(2.4rem, 7vw, 4.6rem);
     font-weight: 300;
     color: rgba(255, 255, 255, 0.92);
-    animation-delay: calc(var(--enter) + 0.08s);
   }
 
   .hero__line--human {
@@ -600,12 +321,6 @@ const words = ["thinking...", "building...", "drawing..."].map((word) => [...wor
     color: #fff;
   }
 
-  /*
-    The "AI" inside HUMAN, revealed by the same torch that lights the sketches.
-    Two identical layers: the base is clipped and the AI layer shows through.
-    Masks are in hero coordinates so both stay in register.
-  */
-  /* The permanent light over "AI": grows from 0 once the take is over. */
   @property --ai-reveal {
     syntax: "<number>";
     inherits: true;
@@ -615,30 +330,14 @@ const words = ["thinking...", "building...", "drawing..."].map((word) => [...wor
   /* No longer text but a component: normal cursor, no selection. */
   .hero__line--human {
     /* How far H, U and M drop under the light. The A and the I never dim. */
-    --hero-dim: 0.08;
-    /*
-      The light over the word is wider than over the sketches: the blobs have very
-      soft edges and a letter needs more coverage to read as lit.
-    */
+    --hero-dim: 0.22;
     --word-light: 1.75;
-    /*
-      The light over "AI": the torch as it was over the word, only it no longer
-      follows the pointer. It grows from the centre of "AI" once the take is
-      over and stays, so both readings share the screen: HUMAN fading in from
-      the left, AI lit on the right. Centred by the script.
-    */
-    --ax: 0px;
-    --ay: 0px;
-
+    --ax: 80%;
+    --ay: 50%;
     position: relative;
-    cursor: default;
     user-select: none;
-    /* heroRise is the line's entrance; the reveal joins it once the take ends. */
-    animation:
-      heroRise 0.9s var(--ease-out) calc(var(--enter) + 0.16s) both,
-      heroAiReveal var(--rest) var(--rest-ease) var(--rest-at) both;
+    animation: heroAiReveal var(--rest) var(--rest-ease) var(--rest-at) both;
   }
-
   .hero__human {
     display: block;
   }
@@ -774,7 +473,6 @@ const words = ["thinking...", "building...", "drawing..."].map((word) => [...wor
     font-size: clamp(2rem, 6vw, 4rem);
     font-weight: 300;
     color: var(--page-accent);
-    animation-delay: calc(var(--enter) + 0.24s);
     white-space: nowrap;
   }
 
@@ -801,106 +499,31 @@ const words = ["thinking...", "building...", "drawing..."].map((word) => [...wor
   }
 
   /* Figma-style selection: flat blue border and white handles. */
+  .hero__tools {
+    position: relative;
+    width: fit-content;
+    margin-top: 0.65rem;
+  }
+  .hero__selection, .hero__cursor {
+    font: inherit;
+    line-height: 1.05;
+    background: none;
+    cursor: pointer;
+    padding: 0;
+  }
   .hero__selection {
     position: relative;
     margin-top: 0.35em;
     padding: 0.1em 0.5em 0.18em;
     border: 2px solid var(--figma-select);
-    /*
-      As if someone had rotated it on the canvas. It goes in `rotate`, not
-      `transform`, so it does not clash with the drag animation.
-    */
-    transform-origin: left center;
-    /*
-      Animated as `rotate` itself, not through a variable: WebKit does not
-      re-resolve individual transform properties when the custom property they
-      read animates, and in Safari the box stayed tilted while the cursor turned.
-    */
-    rotate: -10deg;
+    display: flex;
     user-select: none;
-    /*
-      Two animations on different properties: the entrance animates `opacity`
-      and the drag animates `translate` and `rotate`, so neither overwrites the
-      other. The drag and the cursor share start and length so their keyframe
-      percentages line up.
-    */
-    animation:
-      heroSelect 0.5s var(--ease-out) calc(var(--enter) + 0.55s) both,
-      heroDrag var(--take) ease-in-out var(--take-at) both;
+    transition: translate 480ms cubic-bezier(.2, 1.45, .35, 1);
   }
-
-  /*
-    Once the take is over the box is yours. The animation comes off so the drag
-    can drive `translate`; `rotate` stays straight, which is where the take
-    left it, so nothing moves at the handover.
-  */
-  .hero.is-done .hero__selection {
-    --dx: 0px;
-    --dy: 0px;
-    rotate: 0deg;
-    animation: none;
-    translate: var(--dx) var(--dy);
-    cursor: grab;
-    /* The spring: overshoots once and settles. */
-    transition: translate 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
-  }
-
-  .hero.is-done .hero__selection.is-dragging {
-    z-index: 1;
+  .hero__selection.is-dragging {
+    transition: none;
     cursor: grabbing;
-    transition: none;
   }
-
-  /*
-    The ghost: the box's outline left at its spot. It counter-translates by the
-    drag, so it stays put while the box moves, and it springs on the same curve
-    as the box so the two cancel out all the way back.
-  */
-  .hero.is-done .hero__selection::before {
-    content: "";
-    position: absolute;
-    inset: -2px;
-    /* Grey, not the selection blue: it is where the box was, not a second box. */
-    border: 2px solid rgb(var(--text-rgb));
-    opacity: 0;
-    pointer-events: none;
-    translate: calc(-1 * var(--dx)) calc(-1 * var(--dy));
-    transition:
-      opacity 0.2s ease,
-      translate 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
-  }
-
-  .hero.is-done .hero__selection.is-dragging::before {
-    transition: opacity 0.2s ease;
-  }
-
-  .hero.is-done .hero__selection.is-dragging::before,
-  .hero.is-done .hero__selection.is-returning::before {
-    opacity: 0.22;
-  }
-
-  /*
-    The collaborator's cursor stays where they left it: it counter-translates
-    by the drag in `transform`, which composes after the `translate` the take
-    animation still owns, and springs back on the box's curve so it never moves.
-  */
-  .hero.is-done .hero__cursor {
-    rotate: 0deg;
-    transform: translate(calc(-1 * var(--dx)), calc(-1 * var(--dy)));
-    transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
-  }
-
-  .hero.is-done .is-dragging .hero__cursor {
-    transition: none;
-  }
-
-  /* No pointer, no drag: the tap still cycles the word. */
-  @media (hover: none) {
-    .hero.is-done .hero__selection {
-      cursor: pointer;
-    }
-  }
-
   .hero__handle {
     position: absolute;
     width: 9px;
@@ -936,50 +559,15 @@ const words = ["thinking...", "building...", "drawing..."].map((word) => [...wor
     top: calc(100% - 1rem);
     display: flex;
     align-items: flex-start;
-    /* Undoes the parent's rotation: in Figma the cursor and label do not rotate. */
-    transform-origin: top left;
-    rotate: 10deg;
-    /* Where it arrives from: below right, like a hand coming in from the corner. */
-    --cursor-from: 7rem 4rem;
-    /* Where it wanders while the selection waits, and the slow drift once there. */
-    --cursor-away: 5rem 3.4rem;
-    --cursor-idle: 5.6rem 2.9rem;
-    /*
-      Two animations on different properties: the path moves it, and once the
-      take is over and nobody has touched it for a moment, the hold drains the
-      colour, the way a collaborator's cursor goes idle. It shares the rest's
-      clock with the light over "AI", so the two happen as one beat.
-    */
-    animation:
-      heroCursorPath var(--take) ease-in-out var(--take-at) both,
-      heroCursorHold var(--rest) var(--rest-ease) var(--rest-at) both;
+    transition: transform 220ms ease;
   }
-
+  .hero__cursor:hover { transform: translate(3px, 3px); }
   .hero__cursor :global(.hero__cursor-arrow) {
     width: 1.9rem;
     height: 1.9rem;
     flex: none;
     filter: drop-shadow(0 4px 10px rgba(2, 6, 23, 0.45));
   }
-
-  /*
-    The 28px box is centred on the corner handle, so the arc wraps the outside
-    of the corner at 10px and turns with the selection, like a real handle.
-  */
-  .hero__selection-rotate {
-    position: absolute;
-    left: calc(100% - 14px);
-    top: calc(100% - 14px);
-    width: 28px;
-    height: 28px;
-    opacity: 0;
-    animation: heroRotateHint var(--take) ease-in-out var(--take-at) both;
-  }
-
-  /*
-    Figma-style collaborator label: hangs off the cursor tip, with a top
-    highlight and a contact shadow.
-  */
   .hero__cursor-label {
     margin: 1.45rem 0 0 -0.45rem;
     padding: 0.42rem 0.8rem 0.46rem;
@@ -997,247 +585,55 @@ const words = ["thinking...", "building...", "drawing..."].map((word) => [...wor
     color: #fff;
   }
 
-  @keyframes heroBgSettle {
-    to {
-      transform: scale(1);
-      opacity: 0.32;
+
+  @keyframes appear {
+    from { opacity: 0; }
+  }
+  @keyframes arrive {
+    from { opacity: 0; translate: var(--from-x) var(--from-y); }
+    25% { opacity: 1; translate: var(--from-x) var(--from-y); }
+    to { translate: 0 0; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.intro) .hero {
+      --rest: 440ms;
+      --rest-at: 940ms;
+    }
+    :global(.intro) .hero__cursor {
+      animation: arrive 760ms cubic-bezier(.32, .12, .23, 1) both;
+    }
+    :global(.intro) .hero__bg { animation: appear 500ms 320ms both; }
+    :global(.intro) .hero__title { animation: appear 400ms 560ms both; }
+    :global(.intro) .hero__selection { animation: appear 300ms 770ms both; }
+    :global(.intro) .hero__eyebrow, :global(.intro) .hero__ascii {
+      animation: appear 320ms 1050ms both;
     }
   }
-
-  @keyframes heroSketchIn {
-    from {
-      opacity: 0;
-    }
-    to {
-      opacity: 1;
-    }
-  }
-
-  @keyframes heroRise {
-    from {
-      opacity: 0;
-      transform: translateY(14px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-
-  /* No clip-path: it would cut the cursor, which lives outside the box. */
-  @keyframes heroSelect {
-    from {
-      opacity: 0;
-    }
-    to {
-      opacity: 1;
-    }
-  }
-
-  /*
-    One take, 13s, then still. The cursor arrives (0-1s), grabs the selection
-    and drags it to a second spot (1.3-2.2s), sits there for eight seconds,
-    then straightens it in place (10.5-11.4s) with the rotate cursor showing,
-    lets that go, and only then drags it back to where it started (11.9-12.8s).
-    Turning first and moving after is what sells the turn as a turn.
-    Percentages are seconds / 13.
-  */
-  @keyframes heroDrag {
-    0%,
-    10% {
-      translate: 0 0;
-      rotate: -10deg;
-    }
-    16.92%,
-    80.77% {
-      translate: 1.7rem 0.9rem;
-      rotate: -10deg;
-    }
-    87.69%,
-    91.54% {
-      translate: 1.7rem 0.9rem;
-      rotate: 0deg;
-    }
-    98.46%,
-    100% {
-      translate: 0 0;
-      rotate: 0deg;
-    }
-  }
-
-  @keyframes heroCursorHold {
-    from {
-      filter: grayscale(0);
-    }
-    to {
-      filter: grayscale(1);
-    }
-  }
-
-  /* The handle shows a beat before the turn and is gone a beat after. */
-  @keyframes heroRotateHint {
-    0%,
-    78.46% {
-      opacity: 0;
-    }
-    80.77%,
-    87.69% {
-      opacity: 1;
-    }
-    90%,
-    100% {
-      opacity: 0;
-    }
-  }
-
-  /*
-    Same clock as heroDrag. Comes in, rides the drag without slipping, steps
-    just outside the corner once the selection has landed, then lets go:
-    wanders off for the middle of the wait,
-    drifting the way an idle hand does while its owner looks at the canvas,
-    then goes straight to the rotation handle as it appears.
-  */
-  @keyframes heroCursorPath {
-    0% {
-      opacity: 0;
-      translate: var(--cursor-from);
-      rotate: 10deg;
-      animation-timing-function: var(--ease-out);
-    }
-    /* Gripped through the whole drag: any offset here would read as a slip. */
-    7.69%,
-    16.92% {
-      opacity: 1;
-      translate: 0 0;
-    }
-    /* Landed: only now does it let go and step just outside the corner. */
-    20.77%,
-    26.15% {
-      translate: 0.55rem 0.45rem;
-    }
-    35.38% {
-      translate: var(--cursor-away);
-    }
-    53.85%,
-    71.54% {
-      translate: var(--cursor-idle);
-    }
-    /* From thinking straight to the handle, arriving as it appears: one trip, not two. */
-    /* On the handle while the box turns, un-turning with it so it stays upright. */
-    80.77% {
-      translate: 1.1rem 0.95rem;
-      rotate: 10deg;
-    }
-    87.69% {
-      translate: 1.1rem 0.95rem;
-      rotate: 0deg;
-    }
-    90%,
-    100% {
-      translate: 0.55rem 0.45rem;
-      rotate: 0deg;
-    }
-  }
-
-  /* No entrance animation: the content is born in its final state. */
   @media (prefers-reduced-motion: reduce) {
-    .hero__bg img {
-      transform: scale(1);
-      opacity: 0.32;
-    }
-
-    .hero__eyebrow,
-    .hero__line,
-    .hero__selection,
-    .hero__cursor {
-      animation: none;
-      opacity: 1;
-      transform: none;
-      translate: none;
-      /* The take ends straight, so the still version starts straight. */
-      rotate: 0deg;
-      clip-path: none;
-    }
-
-    /* And it ends with the light on "AI", so the still version has it on. */
-    .hero__line--human {
-      --ai-reveal: 1;
-    }
-
-    .hero__human--plain {
-      animation: none;
-      opacity: 0;
-    }
-
-    .hero__human--ai .hero__letter--swap::before {
-      animation: none;
-      opacity: 1;
-    }
-
-    .hero__selection-rotate {
-      animation: none;
-      opacity: 0;
-    }
-
-    /* The take ends on hold, so the still version is on hold. */
-    .hero__cursor {
-      filter: grayscale(1);
-    }
-
-    /* Born visible: it now fades in, and without this it would stay at 0. */
-    .hero__sketch {
-      animation: none;
-      opacity: 1;
-      transform: none;
-    }
+    .hero__char, .hero__cursor { transition: none; }
+    .hero__cursor:hover { transform: none; }
   }
-
-  /*
-    Mobile: everything centred and larger. The label hangs left so it does not
-    run off screen.
-  */
   @media (max-width: 640px) {
     /* Centred text: a blur on the left alone would be lopsided. */
     .hero :global(.hero__blur) {
       display: none;
     }
 
-    .hero__inner {
-      align-items: center;
-      text-align: center;
-    }
 
-    .hero__title {
-      align-items: center;
+    .hero__line--creative { font-size: 2.6rem; }
+    .hero__line--human { font-size: min(4.2rem, 20vw); }
+    .hero__line--thinking { font-size: 2.2rem; }
+    .hero__cursor { left: 1rem; top: calc(100% - 0.5rem); }
+    .hero__inner { padding-bottom: 10rem; }
+    .hero__bg img { object-position: 64% center; }
+    .hero__bg::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background: linear-gradient(90deg, #10101e99, #10101e66 47%, transparent 78%);
     }
-
-    .hero__line--creative {
-      font-size: 2.9rem;
-    }
-
-    .hero__line--human {
-      font-size: min(4.6rem, 23vw);
-    }
-
-    .hero__line--thinking {
-      font-size: 2.5rem;
-    }
-
-    .hero__selection {
-      transform-origin: center;
-    }
-
-    /* Bottom-left corner: the arrow points at the handle, the label hangs right. */
-    .hero__cursor {
-      left: -0.3rem;
-      top: calc(100% - 0.7rem);
-      --cursor-from: -4rem 3rem;
-      --cursor-away: -3.5rem 3rem;
-      --cursor-idle: -3rem 3.4rem;
-    }
-
-    .hero__cursor-label {
-      margin: 1.2rem 0 0 -0.3rem;
-    }
+    .hero__line--human { --hero-dim: .32; }
+    .hero__line--thinking { color: #ff8769; }
   }
 </style>

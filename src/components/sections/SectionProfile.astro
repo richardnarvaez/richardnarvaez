@@ -27,9 +27,9 @@ const awards = [
       <span class="profile__avatar-sheet profile__avatar-sheet--back" aria-hidden="true"></span>
       <span class="profile__avatar-sheet profile__avatar-sheet--mid" aria-hidden="true"></span>
       <img
-        src="/images/avatars/richard.jpg"
-        width="250"
-        height="250"
+        src="/images/avatars/richard.webp"
+        width="512"
+        height="512"
         loading="lazy"
         decoding="async"
         alt={siteName}
@@ -61,7 +61,7 @@ const awards = [
       letra pequeña debajo.
     */}
     <p class="profile__bio">
-      <span class="profile__bio-claim">I build products end to end — design, code, ship.</span>
+      <span class="profile__bio-claim">I design, build and ship digital products.</span>
       <span class="profile__bio-context">
         Twelve years programming, five of them professional, across different countries.
       </span>
@@ -144,6 +144,7 @@ const awards = [
   :global(#profile) {
     /* Air after the hero: the frame must not start the moment the screen ends. */
     margin-top: clamp(3rem, 9vh, 6.5rem);
+    scroll-margin-block-start: 7rem;
   }
 
   .profile__map {
