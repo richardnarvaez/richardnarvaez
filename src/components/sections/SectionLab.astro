@@ -1,5 +1,5 @@
 ---
-// Lab showcase: six entries, the featured ones plus the most recent. Each card
+// Lab showcase: up to six featured entries. Each card
 // opens its MDX in a drawer; the full list is a page at /lab.
 import BlueprintSection from "../layout/BlueprintSection.astro"
 import SectionHeader from "../layout/SectionHeader.astro"
@@ -55,6 +55,18 @@ const studies = new Map(
             ) : (
               <LabEntry entry={entry} headingLevel="h2" titleId={`lab-${entry.id}-title`} />
             )}
+            {!study && entry.data.demo && (
+              <div class="lab__demo" data-lab-demo={entry.data.demo}>
+                <div class="lab__demo-feedback" data-lab-demo-feedback hidden>
+                  <p class="lab__demo-status" data-lab-demo-status role="status"></p>
+                  <div class="lab__demo-actions" data-lab-demo-actions hidden>
+                    <button type="button" class="btn btn--sm" data-lab-demo-retry>Try again</button>
+                    <a class="btn btn--ghost btn--sm" href={hrefOf(entry)}>Open full page</a>
+                  </div>
+                </div>
+                <div data-lab-demo-mount></div>
+              </div>
+            )}
             <p class="lab__fullpage">
               <a class="btn btn--ghost btn--sm" href={study ? `/work/${study.id}` : hrefOf(entry)}>
                 Open as a page
@@ -73,8 +85,40 @@ const studies = new Map(
   const root = document.querySelector<HTMLElement>("#lab")
 
   if (root) {
+    const demoLoads = new WeakMap<HTMLElement, AbortController>()
+    async function loadDemo(drawer: HTMLElement) {
+      const demo = drawer.querySelector<HTMLElement>('[data-lab-demo]')
+      if (!demo || demoLoads.has(drawer)) return
+
+      const mount = demo.querySelector<HTMLElement>('[data-lab-demo-mount]')!
+      const status = demo.querySelector<HTMLElement>('[data-lab-demo-status]')!
+      const feedback = demo.querySelector<HTMLElement>('[data-lab-demo-feedback]')!
+      const actions = demo.querySelector<HTMLElement>('[data-lab-demo-actions]')!
+      const load = new AbortController()
+      demoLoads.set(drawer, load)
+      feedback.hidden = false
+      actions.hidden = true
+      status.textContent = "Loading demo…"
+
+      try {
+        const { mountDemo } = await import("../../features/darkpixl-lab/mountDemo")
+        if (load.signal.aborted) return
+        await mountDemo(demo.dataset.labDemo!, mount, load.signal)
+      } catch (error) {
+        if (load.signal.aborted) return
+        load.abort()
+        demoLoads.delete(drawer)
+        status.textContent = "The demo couldn’t load."
+        actions.hidden = false
+        console.error(error)
+      }
+    }
+
     const drawers = initDrawers(root, {
-      onClose: () => {
+      onOpen: loadDemo,
+      onClose(drawer) {
+        demoLoads.get(drawer)?.abort()
+        demoLoads.delete(drawer)
         if (location.hash.startsWith("#lab/")) history.replaceState(null, "", "#lab")
       },
     })
@@ -89,6 +133,13 @@ const studies = new Map(
 
     // Cards open the drawer; without JS they follow their href.
     root.addEventListener("click", (event) => {
+      const retry = (event.target as HTMLElement).closest('[data-lab-demo-retry]')
+      const drawer = retry?.closest<HTMLElement>('[data-drawer]')
+      if (drawer) {
+        drawer.querySelector<HTMLElement>('button[data-drawer-close]')?.focus()
+        void loadDemo(drawer)
+        return
+      }
       const card = (event.target as HTMLElement).closest<HTMLElement>('[data-open^="lab:"]')
       if (!card) return
       const slug = card.dataset.open!.slice(4)
@@ -98,7 +149,10 @@ const studies = new Map(
     // Deep link: /#lab/slug opens the entry, on load or on hash change.
     const openFromHash = () => {
       const match = location.hash.match(/^#lab\/([\w-]+)$/)
-      if (!match) return
+      if (!match) {
+        drawers.close()
+        return
+      }
       root.scrollIntoView({ block: "start" })
       openEntry(match[1], null)
     }
@@ -110,6 +164,35 @@ const studies = new Map(
 <style>
   .lab__body {
     padding: clamp(2.5rem, 6vh, 4rem) var(--bp-gutter) clamp(3rem, 7vh, 4.5rem);
+  }
+
+  .lab__demo {
+    margin-top: clamp(1rem, 2.5vw, 1.5rem);
+  }
+
+  .lab__demo-feedback:not([hidden]) {
+    display: grid;
+    place-items: center;
+    align-content: center;
+    gap: .9rem;
+    min-height: 14rem;
+    padding: 1rem;
+    border: 1px solid var(--line-tint);
+    border-radius: 12px;
+    color: rgb(var(--text-rgb) / 0.72);
+    text-align: center;
+  }
+
+  .lab__demo-actions:not([hidden]) {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: .65rem;
+  }
+
+  .lab__demo:has([data-lab-demo-mount]:not(:empty)) .lab__demo-feedback,
+  .lab__demo:has(.lab__demo-actions:not([hidden])) + .lab__fullpage {
+    display: none;
   }
 
   .lab__grid {

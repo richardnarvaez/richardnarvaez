@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="640" height="640" role="img" aria-labelledby="title desc">
+  <title id="title">Pelota: contorno y divisiones</title>
+  <desc id="desc">Pelota en blanco y negro, sin texturas, con líneas de grosor constante y la división vertical curvada hacia la izquierda.</desc>
+  <defs>
+    <clipPath id="ball"><circle cx="200" cy="200" r="180"/></clipPath>
+  </defs>
+  <rect width="400" height="400" fill="#fff"/>
+  <circle cx="200" cy="200" r="180" fill="#fff"/>
+  <g clip-path="url(#ball)" fill="none" stroke="#000" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M20 200H380"/>
+    <path d="M178 21.35C155 65 128 133 126 200C125 263 140 325 156 374.54"/>
+    <path d="M72.72 72.72C80 117 101 150 131 155C183 156 244 98 327.28 72.72"/>
+    <path d="M58.16 309.19C76 280 98 258 130 253C184 250 272 336 347.45 303.24"/>
+  </g>
+  <circle cx="200" cy="200" r="180" fill="none" stroke="#000" stroke-width="16"/>
+</svg>

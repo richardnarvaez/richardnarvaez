@@ -66,14 +66,7 @@ export async function labEntries(): Promise<LabEntry[]> {
   )
 }
 
-/*
-  Featured first, then by kind (prototypes ahead) and date, up to `count`.
-  Pending entries never make it.
-*/
+/* Only explicitly featured entries appear on the home page. */
 export function pickFeatured(entries: LabEntry[], count: number): LabEntry[] {
-  const pool = entries.filter((e) => !isUnsolved(e))
-  const rank = (e: LabEntry) => KINDS.indexOf(e.data.kind)
-  const featured = pool.filter((e) => e.data.featured).sort((a, b) => rank(a) - rank(b))
-  const rest = pool.filter((e) => !e.data.featured).sort((a, b) => rank(a) - rank(b) || b.data.date.getTime() - a.data.date.getTime())
-  return [...featured, ...rest].slice(0, count)
+  return entries.filter((entry) => entry.data.featured && !isUnsolved(entry)).slice(0, count)
 }

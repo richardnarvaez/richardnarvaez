@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480">
+  <defs>
+    <radialGradient id="background" cx="32%" cy="24%" r="85%"><stop offset="0.000" stop-color="#4b3038"/><stop offset="0.500" stop-color="#251d31"/><stop offset="1.000" stop-color="#171322"/></radialGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+  <path d="M32 0H0V32" fill="none" stroke="white" stroke-opacity=".14"/>
+</pattern>
+    <linearGradient id="metal" x2="1" y2="1"><stop offset="0.000" stop-color="#fff4ce"/><stop offset="0.250" stop-color="#bc863f"/><stop offset="0.500" stop-color="#f6d692"/><stop offset="0.750" stop-color="#976238"/><stop offset="1.000" stop-color="#fcedb9"/></linearGradient>
+  </defs>
+  <path fill="url(#background)" d="M0 0h640v480H0z"/>
+  <path fill="url(#grid)" opacity=".5" d="M0 0h640v480H0z"/>
+
+  <g transform="translate(322 207) rotate(-14)">
+    <ellipse cy="102" rx="141" ry="25" fill="#090715" opacity=".56"/>
+    <path d="M-53-64v-25q0-24 24-24h58q24 0 24 24v25" fill="none" stroke="#694635" stroke-width="26"/>
+    <path d="M-53-64v-25q0-24 24-24h58q24 0 24 24v25" fill="none" stroke="url(#metal)" stroke-width="17"/>
+    <rect x="-137" y="-66" width="274" height="172" rx="39" fill="#684731" stroke="#130f1e" stroke-width="5"/>
+    <rect x="-137" y="-75" width="274" height="169" rx="39" fill="url(#metal)"/>
+    <rect x="-126" y="-64" width="252" height="147" rx="30" fill="#231d2b" stroke="#ffe9b3" stroke-width="2"/>
+    <path d="M-78-59V79M78-59V79" stroke="url(#metal)" stroke-width="13"/>
+    <g fill="none" stroke="url(#metal)" stroke-width="6">
+      <circle cy="9" r="41"/><ellipse cy="9" rx="18" ry="41"/><path d="M-39 0h78m-74 26h70"/>
+    </g>
+    <path d="M-112-55q12-6 29-5h165" fill="none" stroke="#fff5dc" stroke-width="3" opacity=".7"/>
+  </g>
+</svg>

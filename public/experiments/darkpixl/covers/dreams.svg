@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480">
+  <defs>
+    <radialGradient id="background" cx="32%" cy="24%" r="85%"><stop offset="0.000" stop-color="#364f8e"/><stop offset="0.500" stop-color="#273967"/><stop offset="1.000" stop-color="#1a2448"/></radialGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+  <path d="M32 0H0V32" fill="none" stroke="white" stroke-opacity=".14"/>
+</pattern>
+    <linearGradient id="wing" x2="1" y2="1"><stop offset="0.000" stop-color="#61b0f3"/><stop offset="0.500" stop-color="#2565c3"/><stop offset="1.000" stop-color="#173a81"/></linearGradient><linearGradient id="body" x2="1" y2="1"><stop offset="0.000" stop-color="#fff"/><stop offset="0.500" stop-color="#edf6ff"/><stop offset="1.000" stop-color="#8ea6cf"/></linearGradient>
+  </defs>
+  <path fill="url(#background)" d="M0 0h640v480H0z"/>
+  <path fill="url(#grid)" opacity=".5" d="M0 0h640v480H0z"/>
+
+    <g fill="none" stroke="#9dbeee" stroke-opacity=".45" stroke-width="2">
+      <circle cx="322" cy="194" r="128"/><ellipse cx="322" cy="194" rx="61" ry="128"/>
+      <path d="M195 194h254M212 138q110 40 220 0m-220 111q110-40 220 0"/>
+      <path d="M135 251q65 57 160-12t191-113" stroke-dasharray="5 8"/>
+    </g>
+    <g transform="translate(326 198) rotate(-29) scale(.91)" stroke-linejoin="round">
+      <path d="M-141-12l91-3 81-93q10-11 20-5l16 8-37 88 72-10q42-3 58 10 12 10 0 20-16 13-58 10L30 3l37 88-16 8q-10 6-20-5L-50 1l-91-3-34 25-17-3 16-27-17-27 17-4Z" transform="translate(3 10)" fill="#0c1736" stroke="#0c1736" stroke-width="19" opacity=".45"/>
+      <path d="M-141-12l91-3 81-93q10-11 20-5l16 8-37 88 72-10q42-3 58 10 12 10 0 20-16 13-58 10L30 3l37 88-16 8q-10 6-20-5L-50 1l-91-3-34 25-17-3 16-27-17-27 17-4Z" fill="url(#wing)" stroke="#f5f7ff" stroke-width="14"/>
+      <path d="M-155-9l260-15q39-4 55 9 11 9 0 18-18 12-54 9L-154 0q-11-5-1-9Z" fill="url(#body)"/>
+      <path d="M119-17q17 0 26 5l-11 7-19-4Z" fill="#253f6e"/>
+      <path d="M95-9H-79" stroke="#36537b" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 9"/>
+      <path d="M47-103l13 4-6 13-17-7m10 181 11-8 8 7-12 9" fill="#fc9c4d"/>
+    </g>
+</svg>

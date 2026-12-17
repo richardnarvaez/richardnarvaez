@@ -1,0 +1,158 @@
+.panel {
+  border-radius: 12px;
+  background: var(--viewer-surface);
+  color: var(--ink);
+  overflow: hidden;
+  container-type: inline-size;
+}
+.controls, .controls label, .swatches {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.controls {
+  flex-wrap: wrap;
+  gap: 16px 28px;
+  padding: 18px 22px;
+  font-size: 14px;
+}
+.controls label, .controls input, .swatches button { cursor: pointer; }
+.swatches button {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid #ffffff40;
+}
+.swatches button[aria-pressed=true] { outline: 2px solid var(--ink); outline-offset: 3px; }
+.panel .swatches button:focus-visible, .controls input:focus-visible { outline: 2px dashed var(--ink); outline-offset: 5px; }
+.controls input[type=checkbox] {
+  appearance: none;
+  width: 34px;
+  height: 20px;
+  background: #565569;
+  border-radius: 20px;
+  padding: 3px;
+}
+.controls input[type=checkbox]::before {
+  content: '';
+  display: block;
+  width: 14px;
+  height: 14px;
+  background: white;
+  border-radius: 50%;
+}
+.controls input:checked { background: var(--mat-color); }
+.controls input:checked::before { transform: translateX(14px); }
+.controls > label:last-child { margin-left: auto; }
+.shadowControls, .intensity { display: flex; align-items: center; }
+.shadowControls { flex-wrap: wrap; gap: 10px; }
+.intensity {
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--viewer-raised);
+}
+.intensity button {
+  padding: 4px 9px;
+  border-radius: 5px;
+  color: var(--muted);
+  cursor: pointer;
+}
+.intensity button[aria-pressed=true] { background: var(--viewer-selected); color: var(--ink); }
+.intensity button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.intensity:has(:disabled) { opacity: .45; }
+.intensity button:disabled { cursor: default; }
+/* The grid and both lens copies inherit the same two wind angles. */
+@property --mat-upper-wind {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: 0deg;
+}
+@property --mat-lower-wind {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: 0deg;
+}
+@keyframes upperBreeze {
+  0%, 100% { --mat-upper-wind: -.8deg; }
+  24% { --mat-upper-wind: 2.6deg; }
+  44% { --mat-upper-wind: .55deg; }
+  63% { --mat-upper-wind: 1.9deg; }
+  83% { --mat-upper-wind: -1.4deg; }
+}
+@keyframes lowerBreeze {
+  0%, 100% { --mat-lower-wind: .7deg; }
+  27% { --mat-lower-wind: -2.4deg; }
+  53% { --mat-lower-wind: 1.2deg; }
+  73% { --mat-lower-wind: -1.6deg; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .frame[data-breeze="true"] {
+    animation: upperBreeze 9s ease-in-out infinite, lowerBreeze 13s ease-in-out infinite;
+  }
+}
+.frame {
+  position: relative;
+  overflow: hidden;
+  border-radius: 5px 5px 12px 12px;
+  --blue: var(--mat-color);
+}
+.mat {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  color: #fffdebcc;
+  background: radial-gradient(ellipse at 43% 30%, #fffad82e, transparent 58%),
+    linear-gradient(124deg, #00132a20, transparent 36%, #15062122), var(--mat-color);
+}
+.mat svg { width: 100%; height: auto; display: block; }
+.mat .portrait { display: none; }
+.mat::before, .canopy, .canopy span {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.mat::before {
+  content: '';
+  background: repeating-linear-gradient(32deg, #fff1 0 .55px, transparent .7px 2px),
+    repeating-linear-gradient(-32deg, #0001 0 .5px, transparent .7px 2.5px);
+  opacity: .45;
+}
+.canopy {
+  inset: -5%;
+  filter: blur(clamp(6px, 1.05cqw, 20px));
+  mix-blend-mode: multiply;
+  opacity: var(--shade);
+}
+.canopy span { background: center / 100% 100% no-repeat; }
+.canopy span:nth-child(1) {
+  transform-origin: 105% -2%;
+  transform: rotate(var(--mat-upper-wind));
+}
+.canopy span:nth-child(2) {
+  transform-origin: -3% 103%;
+  transform: rotate(var(--mat-lower-wind));
+}
+.canopy span:nth-child(3) {
+  transform-origin: -5% -4%;
+  transform: rotate(calc(var(--mat-lower-wind) * -1.5));
+}
+.canopy span:nth-child(4) {
+  transform-origin: 107% 96%;
+  transform: rotate(calc(var(--mat-upper-wind) * -1.3));
+}
+
+.frame::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 1px 2px #fff6, inset 0 -2px 4px #0005;
+}
+@container (max-width: 660px) {
+  .mat .landscape { display: none; }
+  .mat .portrait { display: block; }
+  .controls { padding: 16px; gap: 14px; justify-content: space-between; font-size: 13px; }
+  .controls > label:last-child { margin-left: 0; }
+}

@@ -185,25 +185,26 @@ const hot = 4
           </>
         )}
 
-        {/* Footer: always the title; summary and chips rise over it on hover. */}
-        {fade && <GradualBlur position="bottom" height="42%" strength={1.4} divCount={5} curve="ease-in" zIndex={1} class="cover__fade" />}
-        <div class="cover__foot">
-          <span class="cover__title">{title}</span>
-          <div class:list={["cover__more", { "cover__more--static": !fade }]}>
-            <div class="cover__more-inner">
-              <span class="cover__summary">{summary}</span>
-              {data.complexity && (
-                <span class="cover__chips label">
-                  <span>time {data.complexity.time}</span>
-                  <span>space {data.complexity.space}</span>
-                </span>
-              )}
-            </div>
-          </div>
-        </div>
       </>
     )
   }
+
+  {/* The artwork and the generated covers share the same title and summary. */}
+  {fade && <GradualBlur position="bottom" height="42%" strength={1.4} divCount={5} curve="ease-in" zIndex={1} class="cover__fade" />}
+  <div class="cover__foot">
+    <span class="cover__title">{title}</span>
+    <div class:list={["cover__more", { "cover__more--static": !fade }]}>
+      <div class="cover__more-inner">
+        <span class="cover__summary">{summary}</span>
+        {data.complexity && (
+          <span class="cover__chips label">
+            <span>time {data.complexity.time}</span>
+            <span>space {data.complexity.space}</span>
+          </span>
+        )}
+      </div>
+    </div>
+  </div>
 </div>
 
 <style>
@@ -228,6 +229,7 @@ const hot = 4
   /* Corner markers, same as the sections. */
   .cover__mark {
     position: absolute;
+    z-index: 3;
     width: 5px;
     height: 5px;
     background: var(--bp-marker);
@@ -252,10 +254,10 @@ const hot = 4
   }
 
   .cover__img {
-    grid-row: 1 / -1;
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
-    margin: -0.85rem -0.95rem -0.95rem;
     object-fit: cover;
   }
 
@@ -306,6 +308,10 @@ const hot = 4
     display: grid;
     gap: 0.45rem;
     padding: 0.6rem 0.95rem 0.85rem;
+  }
+
+  .cover:has(.cover__img) .cover__foot {
+    background: linear-gradient(transparent, #0a0d1de8);
   }
 
   .cover__title {

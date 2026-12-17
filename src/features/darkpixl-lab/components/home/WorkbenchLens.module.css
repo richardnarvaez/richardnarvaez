@@ -1,0 +1,46 @@
+.lens {
+  position: absolute;
+  z-index: 5;
+  top: 0;
+  left: 0;
+  width: 222px;
+  height: 222px;
+  border-radius: 50%;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  visibility: hidden;
+  background: conic-gradient(from -35deg, #ffffffed, #adcdf8b0 8%, #173773a8 19%, #ffffffd9 28%, #d0e8fffa 33%, #305bc497 43%, #f7fcfff5 54%, #779ff6c9 64%, #102353c9 76%, #c8e1ffc9 88%, #ffffffed);
+  box-shadow: 0 18px 25px -8px #071d655c, 2px 5px 7px #031b6554, inset 0 0 0 1px #ffffffb3, inset 0 0 0 3px #081d5c38;
+  will-change: transform;
+  transition: box-shadow .2s;
+}
+.lens[data-ready] { visibility: visible; }
+.lens[data-dragging] { cursor: grabbing; box-shadow: 0 25px 34px -9px #06174770, 2px 8px 10px #031b654a, inset 0 0 0 1px #ffffffd9, inset 0 0 0 3px #081d5c38; }
+.lens:focus-visible { outline: 2px solid #fff; outline-offset: 6px; }
+.lens::before { content: ''; position: absolute; inset: 3px; z-index: 3; border-radius: inherit; border: 1px solid #ffffff8c; box-shadow: inset 0 1px 2px #fff, 0 1px 2px #04194b91; pointer-events: none; }
+.glass { position: absolute; inset: 9px; border-radius: 50%; overflow: hidden; background: var(--blue, #1746c5); box-shadow: 0 0 0 1px #11285880; pointer-events: none; }
+/* Keep the glass soft even when WebKit skips the SVG displacement. */
+.optics { position: absolute; inset: 0; filter: blur(3px); }
+.refraction { position: absolute; inset: 0; overflow: hidden; }
+.aperture { position: absolute; z-index: 1; inset: 31%; overflow: hidden; border-radius: 50%; background: var(--blue, #1746c5); pointer-events: none; }
+.scene { position: absolute; left: 0; top: 0; transform-origin: 0 0; pointer-events: none; }
+.glare { position: absolute; inset: 5px; z-index: 2; border-radius: 50%; pointer-events: none; background: radial-gradient(ellipse at var(--shine-x, 34%) var(--shine-y, 18%), #fff3, #fff0 47%), linear-gradient(132deg, #fff0 15%, #ffffff0d 22%, #fff0 37%, #fff0 64%, #b4ddff14 76%, #fff0 85%); box-shadow: inset 2px 3px 5px #ffffffbd, inset -2px -3px 5px #b8dfff99, inset 0 0 12px 4px #10287838; }
+.glare::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: conic-gradient(from -62deg, transparent, #fff9 7%, transparent 17% 53%, #d5eeff88 63%, transparent 74%);
+  mask-image: radial-gradient(closest-side, transparent 74%, black 90%, transparent 99%);
+}
+.glare::after { content: ''; position: absolute; inset: 7px; border-radius: 50%; border: 1px solid transparent; border-top-color: #ffffff9c; border-bottom-color: #d8eeff69; transform: rotate(-36deg); }
+.housing { position: absolute; z-index: 3; inset: 15.5%; border-radius: 50%; pointer-events: none; background: radial-gradient(closest-side, transparent 0 55%, #070a10 56%, #7a899a 58%, #1b222c 60%, #05070c 64%, #181c23 75%, #272c34 84%, #0a0d12 94%, #8d9aaa 95%, #eff5fd 98%, #47586d 100%); box-shadow: 2px 4px 6px #03112b70, 0 0 0 1px #c8d4df8c; }
+.engraving { position: absolute; z-index: 4; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.engraving text { font-size: 9px; font-weight: 500; letter-spacing: 1.1px; fill: #bfc6d0; paint-order: stroke fill; stroke: #05080d; stroke-width: .45px; }
+.filterDefs { position: absolute; width: 0; height: 0; pointer-events: none; }
+@media (max-width: 680px) {
+  .lens { width: 174px; height: 174px; }
+}
+@media (prefers-reduced-motion: reduce) { .lens { transition: none; } }

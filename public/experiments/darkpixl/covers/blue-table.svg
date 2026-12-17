@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480">
+  <defs>
+    <radialGradient id="background" cx="32%" cy="24%" r="85%"><stop offset="0.000" stop-color="#285eb1"/><stop offset="0.500" stop-color="#193d7d"/><stop offset="1.000" stop-color="#131f45"/></radialGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+  <path d="M32 0H0V32" fill="none" stroke="white" stroke-opacity=".14"/>
+</pattern>
+    <linearGradient id="rim" x2="1" y2="1"><stop offset="0.000" stop-color="#f2fcff"/><stop offset="0.250" stop-color="#507fb0"/><stop offset="0.500" stop-color="#c9ecff"/><stop offset="0.750" stop-color="#355786"/><stop offset="1.000" stop-color="#e3f7ff"/></linearGradient><radialGradient id="housing" cx="32%" cy="24%" r="85%"><stop offset="0.000" stop-color="#303b51"/><stop offset="0.250" stop-color="#121818"/><stop offset="0.500" stop-color="#384962"/><stop offset="0.750" stop-color="#070f1d"/><stop offset="1.000" stop-color="#9cb5cb"/></radialGradient><radialGradient id="glass" cx="32%" cy="24%" r="85%"><stop offset="0.000" stop-color="#b6deff"/><stop offset="0.500" stop-color="#3979be"/><stop offset="1.000" stop-color="#143d81"/></radialGradient>
+    <pattern id="matGrid" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" fill="none" stroke="#d0e9ff" stroke-opacity=".56"/></pattern>
+    <pattern id="ticks" width="28" height="12" patternUnits="userSpaceOnUse"><path d="M0 0v12m7-12v5m7-5v7m7-7v5" stroke="#c7dfff" stroke-opacity=".65"/></pattern>
+    <filter id="soft"><feGaussianBlur stdDeviation="8"/></filter>
+    <clipPath id="mat"><rect x="73" y="65" width="494" height="278" rx="8"/></clipPath>
+
+  </defs>
+  <path fill="url(#background)" d="M0 0h640v480H0z"/>
+  <path fill="url(#grid)" opacity=".5" d="M0 0h640v480H0z"/>
+
+    <rect x="73" y="73" width="494" height="278" rx="8" fill="#142044"/>
+    <g clip-path="url(#mat)">
+      <rect x="73" y="65" width="494" height="278" fill="#24528e"/>
+      <path d="M85 78h470v12H85z" fill="url(#ticks)"/>
+      <path d="M94 98h452v225H94z" fill="url(#matGrid)" stroke="#b8d9f7" stroke-opacity=".6"/>
+      <path d="M95 323 321 98m-226 225 399-195M205 322a110 110 0 0 0-110-110" fill="none" stroke="#bfd6fb" stroke-opacity=".55" stroke-dasharray="5 5"/>
+      <g opacity=".58" filter="url(#soft)" fill="#071b3e" stroke="#071b3e">
+        <path d="M61 58q148 35 224 200M548 61q-79 40-106 105" fill="none" stroke-width="15"/>
+        <g stroke="none">
+          <ellipse cx="140" cy="89" rx="73" ry="22" transform="rotate(13 140 89)"/>
+          <ellipse cx="156" cy="145" rx="81" ry="23" transform="rotate(-27 156 145)"/>
+          <ellipse cx="203" cy="155" rx="67" ry="20" transform="rotate(46 203 155)"/>
+          <ellipse cx="228" cy="228" rx="68" ry="25" transform="rotate(-14 228 228)"/>
+          <ellipse cx="460" cy="111" rx="79" ry="21" transform="rotate(-24 460 111)"/>
+          <ellipse cx="520" cy="194" rx="24" ry="65" transform="rotate(-33 520 194)"/>
+        </g>
+      </g>
+    </g>
+    <rect x="73" y="65" width="494" height="278" rx="8" fill="none" stroke="#9cbfff" stroke-opacity=".57" stroke-width="2"/>
+    <g transform="translate(367 215) scale(0.8393)">
+      <circle cx="5" cy="12" r="112" fill="#0b152b" opacity=".56"/>
+      <circle r="112" fill="url(#rim)"/>
+      <circle r="105" fill="url(#glass)"/>
+      <circle r="101" fill="none" stroke="#f0f9ff" stroke-opacity=".45"/>
+      <path d="M-94-32a99 99 0 0 1 125-63m33 171a98 98 0 0 0 33-48" fill="none" stroke="#d5edff" stroke-width="3" opacity=".78"/>
+      <circle r="76" fill="url(#housing)" stroke="#b7cde5" stroke-width="3"/>
+      <circle r="46" fill="#143665" stroke="#090f1d" stroke-width="6"/>
+
+      <path d="M-42-15h84m-86 29h88M-17-40v81m30-82v82" fill="none" stroke="#bfdffe" stroke-opacity=".72"/>
+      <path d="M-33 26 37-24" fill="none" stroke="#d7e8fd" stroke-width="2" stroke-dasharray="5 4"/>
+
+      <circle r="44" fill="none" stroke="#8fbcf4" stroke-width="2" stroke-opacity=".64"/>
+    </g>
+</svg>

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480">
+  <defs>
+    <radialGradient id="background" cx="32%" cy="24%" r="85%"><stop offset="0.000" stop-color="#30417b"/><stop offset="0.500" stop-color="#222b50"/><stop offset="1.000" stop-color="#141b35"/></radialGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+  <path d="M32 0H0V32" fill="none" stroke="white" stroke-opacity=".14"/>
+</pattern>
+
+    <linearGradient id="paper" x2="1" y2="1"><stop stop-color="#628cda"/><stop offset=".55" stop-color="#325caa"/><stop offset="1" stop-color="#142e68"/></linearGradient>
+    <linearGradient id="curl" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#1b3368"/><stop offset=".36" stop-color="#637fb5"/><stop offset=".58" stop-color="#b2c9ee"/><stop offset=".78" stop-color="#44659f"/><stop offset="1" stop-color="#172957"/></linearGradient>
+    <clipPath id="sheet"><path d="M102 119 461 70 527 248Q524 273 499 292L146 338l-5-14-11-4 2-14-9-12 2-13-10-12 5-17-9-8 2-16-8-12 4-15-10-11 4-19-9-9Z"/></clipPath>
+  </defs>
+  <path fill="url(#background)" d="M0 0h640v480H0z"/>
+  <path fill="url(#grid)" opacity=".5" d="M0 0h640v480H0z"/>
+
+    <path d="M104 134 467 82 540 264Q534 300 501 311L144 353Z" fill="#0a1025" opacity=".65"/>
+    <g clip-path="url(#sheet)">
+      <path d="M80 67h460v278H80z" fill="url(#paper)"/>
+      <path d="M80 67h460v278H80z" fill="url(#grid)"/>
+      <g transform="translate(301 202) rotate(-8)" stroke="#bedbff" fill="none" opacity=".9">
+        <rect x="-132" y="-70" width="264" height="140" rx="2" stroke-width="2"/>
+        <circle r="56" stroke-width="2"/><circle r="36" stroke-width="3"/><ellipse rx="75" ry="55" transform="rotate(-38)" stroke-width="2"/>
+        <path d="M-146 0h292M0-85V85m-122-78v-38m244 38v-38" stroke-dasharray="4 5"/>
+      </g>
+    </g>
+    <path d="M102 119 461 70 527 248Q524 273 499 292L146 338" fill="none" stroke="#c2dbff" stroke-opacity=".7" stroke-width="2"/>
+    <path d="M461 70Q475 67 488 85L559 241Q557 274 527 284L499 292Q526 269 521 246Z" fill="url(#curl)" stroke="#a9c3ec" stroke-width="1.5"/>
+    <path d="M508 287q49-10 51-46-16-9-32 13" fill="#182e61" stroke="#a4bff0" stroke-width="2"/>
+</svg>

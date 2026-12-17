@@ -3,6 +3,13 @@
 import BaseLayout from "../../layouts/BaseLayout.astro"
 import LabEntry from "../../components/lab/LabEntry.astro"
 import { caseOf, labEntries } from "../../components/lab/lab"
+import Pins from "../../features/darkpixl-lab/demos/Pins"
+import Flags from "../../features/darkpixl-lab/demos/Flags"
+import Dreams from "../../features/darkpixl-lab/demos/Dreams"
+import Lens from "../../features/darkpixl-lab/demos/Lens"
+import Paper from "../../features/darkpixl-lab/demos/Paper"
+import Materials from "../../features/darkpixl-lab/demos/Materials"
+import Blueprint from "../../features/darkpixl-lab/demos/Blueprint"
 import { siteName } from "../../site.config"
 
 export async function getStaticPaths() {
@@ -29,6 +36,13 @@ const { entry } = Astro.props
 
   <main id="content" class:list={["lab-page", { "lab-page--visual": entry.data.presentation === "visual" }]}>
     <LabEntry entry={entry} />
+    {entry.data.demo === "pins" && <Pins client:only="react" />}
+    {entry.data.demo === "flags" && <Flags client:only="react" />}
+    {entry.data.demo === "dreams" && <Dreams client:only="react" />}
+    {entry.data.demo === "lens" && <Lens client:only="react" />}
+    {entry.data.demo === "paper" && <Paper client:only="react" />}
+    {entry.data.demo === "embroidery" && <Materials client:only="react" />}
+    {entry.data.demo === "blue-table" && <Blueprint client:only="react" />}
   </main>
 </BaseLayout>
 
@@ -90,5 +104,9 @@ const { entry } = Astro.props
 
   .lab-page--visual {
     max-width: var(--bp-max);
+  }
+
+  .lab-page--visual :global(.lab-entry__visual:has(> p)) {
+    padding-bottom: clamp(1rem, 2.5vw, 1.5rem);
   }
 </style>

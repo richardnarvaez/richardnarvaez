@@ -46,6 +46,7 @@ const lab = defineCollection({
     title: z.string(),
     /** Visual explainers use a wider canvas and a shorter header. */
     presentation: z.enum(["article", "visual"]).default("article"),
+    demo: z.enum(["pins", "flags", "dreams", "lens", "paper", "embroidery", "blue-table"]).optional(),
     /** One line: what gets solved or designed. */
     summary: z.string(),
     kind: z.enum(["system", "exercise", "prototype"]),

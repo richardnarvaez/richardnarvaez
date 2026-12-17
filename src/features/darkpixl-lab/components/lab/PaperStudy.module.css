@@ -1,0 +1,4 @@
+.study { margin: 0; }
+.surface { display: grid; place-items: center; min-height: 520px; padding: 42px; background: var(--viewer-paper-stage); border: 1px solid var(--line); border-radius: 12px; }
+.sheet { display: block; width: min(100%, 430px); height: auto; overflow: visible; transform: rotate(-3deg); filter: drop-shadow(3px 5px 2px #20221f12) drop-shadow(10px 18px 12px #17243d1c); }
+@media (max-width: 680px) { .surface { min-height: 0; padding: 32px 22px; } .sheet { max-width: 300px; } }

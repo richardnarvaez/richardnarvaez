@@ -1,0 +1,190 @@
+/* Visuals and the alpha-shaped drag handle share one transform. */
+.sticker-container {
+  --sticker-peel: 0%;
+  --sticker-fold-slope: 0%;
+  --sticker-fold-angle: 0deg;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform: rotate(var(--sticker-rotation, 0deg));
+  transform-origin: center;
+  filter: drop-shadow(0 .6px .5px rgb(49 43 33 / .22)) drop-shadow(1px 2px 1.5px rgb(49 43 33 / .12));
+  opacity: 0;
+  pointer-events: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: opacity .25s ease, transform .18s ease, filter .18s ease;
+}
+.sticker-container.visible { opacity: 1; }
+.sticker-face {
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(
+    -25% calc(var(--sticker-peel) - var(--sticker-fold-slope) * .75),
+    125% calc(var(--sticker-peel) + var(--sticker-fold-slope) * .75),
+    125% 125%, -25% 125%
+  );
+  transition: clip-path .14s cubic-bezier(.22, .68, 0, 1);
+}
+.sticker-fold-shadow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  /* The shadow belongs to the composed sticker, not this clipped fold layer. */
+  filter: none;
+}
+.sticker-fold {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  transform-origin: 0 0;
+  /* Reflect the paper about the crease, rather than about its bounding box. */
+  transform: translate(50%, var(--sticker-peel))
+    rotate(var(--sticker-fold-angle)) scaleY(-1)
+    rotate(calc(0deg - var(--sticker-fold-angle)))
+    translate(-50%, calc(0% - var(--sticker-peel)));
+  clip-path: polygon(0 0, 100% 0,
+    100% calc(var(--sticker-peel) + var(--sticker-fold-slope) * .5),
+    0 calc(var(--sticker-peel) - var(--sticker-fold-slope) * .5));
+  transition: transform .14s cubic-bezier(.22, .68, 0, 1), clip-path .14s cubic-bezier(.22, .68, 0, 1);
+}
+.sticker-back {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  /* Highlights roll into a darker crease; the reverse stays warm paper white. */
+  background: linear-gradient(calc(180deg + var(--sticker-fold-angle)),
+    #ece9df 0%,
+    #fffef9 max(0%, calc(var(--sticker-peel) - 16%)),
+    #faf8f1 max(0%, calc(var(--sticker-peel) - 8%)),
+    #e2ddd1 max(0%, calc(var(--sticker-peel) - 2.5%)),
+    #b9b2a3 var(--sticker-peel));
+  mask-image: var(--sticker-mask);
+  mask-size: contain;
+  mask-position: center;
+  mask-repeat: no-repeat;
+}
+.sticker-back-print {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: .055;
+  filter: grayscale(1);
+  pointer-events: none;
+  user-select: none;
+}
+.sticker-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+  transition: filter .18s ease;
+}
+.sticker-hit-defs { position: absolute; pointer-events: none; }
+.sticker-hitarea {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: grab;
+  touch-action: none;
+  outline: none;
+}
+@media (hover: hover) {
+  .sticker-container:has(.sticker-hitarea:hover) {
+    --sticker-peel: var(--sticker-hover-peel, 28%);
+    --sticker-fold-slope: var(--sticker-hover-slope, 0%);
+    --sticker-fold-angle: var(--sticker-hover-angle, 0deg);
+    transform: rotate(var(--sticker-rotation, 0deg));
+  }
+}
+.sticker-container.is-dragging,
+.sticker-container.is-dragging:has(.sticker-hitarea:hover) {
+  --sticker-peel: 42%;
+  --sticker-fold-slope: var(--sticker-hover-slope, 0%);
+  --sticker-fold-angle: var(--sticker-hover-angle, 0deg);
+  transform: translateY(-3px) rotate(var(--sticker-rotation, 0deg)) scale(1.02);
+  transition: none;
+}
+.sticker-container.is-pressed:not(.is-dragging) {
+  --sticker-peel: 42%;
+  --sticker-fold-slope: var(--sticker-hover-slope, 0%);
+  --sticker-fold-angle: var(--sticker-hover-angle, 0deg);
+}
+.sticker-container:has(.sticker-hitarea:hover) {
+  filter: drop-shadow(0 1px 1px rgb(49 43 33 / .18)) drop-shadow(2px 4px 3px rgb(49 43 33 / .16));
+}
+.sticker-container.is-pressed:not(.is-dragging):has(.sticker-hitarea:hover),
+.sticker-container.is-pressed:not(.is-dragging),
+.sticker-container.is-dragging:has(.sticker-hitarea:hover),
+.sticker-container.is-dragging {
+  filter: drop-shadow(0 2px 1px rgb(49 43 33 / .16)) drop-shadow(3px 9px 6px rgb(49 43 33 / .22));
+}
+.sticker-container.is-dragging .sticker-hitarea { cursor: grabbing; }
+.sticker-container:has(.sticker-hitarea:active) { --sticker-peel: 42%; }
+.sticker-container:has(.sticker-hitarea:focus-visible):not(.is-dragging) { --sticker-peel: 28%; }
+.sticker-container:has(.sticker-hitarea:focus-visible) .sticker-image {
+  filter: drop-shadow(2px 0 0 #1746c5) drop-shadow(-2px 0 0 #1746c5) drop-shadow(0 2px 0 #1746c5) drop-shadow(0 -2px 0 #1746c5);
+}
+@media (prefers-reduced-motion: reduce) {
+  .sticker-container, .sticker-image, .sticker-face, .sticker-fold { transition: none; }
+}
+
+@keyframes expand {
+  0% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.3;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(6);
+    opacity: 0;
+  }
+}
+
+@keyframes spotlightIn {
+  0% {
+    opacity: 0;
+    background: radial-gradient(
+      circle 800px at var(--x) var(--y),
+      transparent 20%,
+      rgba(255, 255, 255, 1)
+    );
+  }
+  100% {
+    opacity: 1;
+    background: radial-gradient(
+      circle 250px at var(--x) var(--y),
+      transparent 20%,
+      rgba(255, 255, 255, 1)
+    );
+  }
+}
+
+@keyframes spotlightOut {
+  0% {
+    opacity: 1;
+    background: radial-gradient(
+      circle 250px at var(--x) var(--y),
+      transparent 20%,
+      rgba(255, 255, 255, 1)
+    );
+  }
+  100% {
+    opacity: 0;
+    background: radial-gradient(
+      circle 800px at var(--x) var(--y),
+      transparent 20%,
+      rgba(255, 255, 255, 1)
+    );
+  }
+}

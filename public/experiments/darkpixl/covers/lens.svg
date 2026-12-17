@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480">
+  <defs>
+    <radialGradient id="background" cx="32%" cy="24%" r="85%"><stop offset="0.000" stop-color="#2458c8"/><stop offset="0.500" stop-color="#183986"/><stop offset="1.000" stop-color="#141f4a"/></radialGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+  <path d="M32 0H0V32" fill="none" stroke="white" stroke-opacity=".14"/>
+</pattern>
+    <linearGradient id="rim" x2="1" y2="1"><stop offset="0.000" stop-color="#f2fcff"/><stop offset="0.250" stop-color="#507fb0"/><stop offset="0.500" stop-color="#c9ecff"/><stop offset="0.750" stop-color="#355786"/><stop offset="1.000" stop-color="#e3f7ff"/></linearGradient><radialGradient id="housing" cx="32%" cy="24%" r="85%"><stop offset="0.000" stop-color="#303b51"/><stop offset="0.250" stop-color="#121818"/><stop offset="0.500" stop-color="#384962"/><stop offset="0.750" stop-color="#070f1d"/><stop offset="1.000" stop-color="#9cb5cb"/></radialGradient><radialGradient id="glass" cx="32%" cy="24%" r="85%"><stop offset="0.000" stop-color="#b6deff"/><stop offset="0.500" stop-color="#3979be"/><stop offset="1.000" stop-color="#143d81"/></radialGradient>
+  </defs>
+  <path fill="url(#background)" d="M0 0h640v480H0z"/>
+  <path fill="url(#grid)" opacity=".5" d="M0 0h640v480H0z"/>
+
+    <g fill="none" stroke="#9cbbfc" opacity=".35" stroke-width="2">
+      <path d="M94 241H545M155 352V65m323 9v262"/>
+      <circle cx="391" cy="187" r="113"/>
+      <path d="M95 276Q248 80 412 263q86 80 139-38M95 246Q248 50 412 233q86 80 139-38"/>
+    </g><g transform="translate(311 200) scale(1.1696)">
+      <circle cx="5" cy="12" r="112" fill="#0b152b" opacity=".56"/>
+      <circle r="112" fill="url(#rim)"/>
+      <circle r="105" fill="url(#glass)"/>
+      <circle r="101" fill="none" stroke="#f0f9ff" stroke-opacity=".45"/>
+      <path d="M-94-32a99 99 0 0 1 125-63m33 171a98 98 0 0 0 33-48" fill="none" stroke="#d5edff" stroke-width="3" opacity=".78"/>
+      <circle r="76" fill="url(#housing)" stroke="#b7cde5" stroke-width="3"/>
+      <circle r="46" fill="#143665" stroke="#090f1d" stroke-width="6"/>
+
+      <path d="M-43 8Q-9 23 12-41m-45 68Q6 37 33-28" fill="none" stroke="#f2f7ff" stroke-width="7"/>
+      <path d="M-44 3h88M6-44v88" stroke="#b9d7ff" opacity=".33"/>
+
+      <circle r="44" fill="none" stroke="#8fbcf4" stroke-width="2" stroke-opacity=".64"/>
+    </g>
+</svg>

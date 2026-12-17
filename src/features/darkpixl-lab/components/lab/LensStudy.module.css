@@ -1,0 +1,17 @@
+.workbench { --blue: var(--viewer-blueprint); position: relative; border-radius: 12px; overflow: hidden; }
+.surface { position: relative; min-height: 480px; padding: 28px; background: var(--viewer-blueprint); color: #fff; overflow: hidden; }
+.grid { position: absolute; inset: 0; opacity: .07; background-image: linear-gradient(#fff 1px, transparent 1px), linear-gradient(90deg,#fff 1px, transparent 1px); background-size: 48px 48px; pointer-events: none; }
+.topline, .bottomline { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 18px; font-size: 9px; letter-spacing: .06em; color: #d5defb; }
+.copy { position: relative; z-index: 1; padding-top: 66px; max-width: 52%; }
+.copy h2 { width: fit-content; font-size: clamp(48px, 5vw, 72px); font-weight: 500; line-height: 1.03; letter-spacing: -.065em; margin: 0 0 20px; }
+.copy p { font-size: 13px; line-height: 1.75; color: #d5defb; max-width: 220px; margin: 0; }
+.drawing { position: absolute; right: 4%; top: 22%; width: 40%; aspect-ratio: 1; border: 1px solid #ffffff26; display: grid; place-items: center; }
+.drawing::before, .drawing::after { content: ''; position: absolute; background: #ffffff26; }
+.drawing::before { width: 120%; height: 1px; }
+.drawing::after { height: 120%; width: 1px; }
+.drawing img { width: 88%; height: 88%; object-fit: contain; filter: brightness(0) invert(1); opacity: .9; }
+.drawing span { position: absolute; bottom: -26px; font-size: 8px; letter-spacing: .06em; color: #d5defb; }
+.microtype { display: block; position: relative; font-size: 9px; letter-spacing: .08em; color: #d5defb; margin-top: 34px; }
+.bottomline { margin-top: 44px; padding-top: 15px; border-top: 1px solid #ffffff26; }
+.hint { display: flex; align-items: center; gap: 9px; font-size: 12px; color: var(--muted); padding: 12px 16px; margin: 0; line-height: 1.7; }
+@media (max-width: 680px) { .surface { padding: 22px; min-height: 500px; } .copy { padding-top: 54px; max-width: 75%; } .copy h2 { font-size: 52px; } .drawing { width: 33%; right: 7%; top: 56%; } .microtype { max-width: 50%; line-height: 1.8; } .bottomline { font-size: 8px; margin-top: 80px; } .topline { font-size: 8px; } .hint { font-size: 11px; } }

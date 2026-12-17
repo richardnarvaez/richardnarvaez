@@ -1,0 +1,83 @@
+@font-face {
+  font-family: "Lab Space Grotesk";
+  src: url("/experiments/darkpixl/fonts/brand/space-grotesk-latin.woff2") format("woff2");
+  font-weight: 500 700;
+  font-display: swap;
+}
+.study {
+  --ink: #20221f;
+  --muted: #6b7068;
+  --line: #e1e4de;
+  --paper: #f6f5f1;
+  --viewer-surface: #fff;
+  --viewer-raised: #f6f7f5;
+  --viewer-selected: #eef1f9;
+  --viewer-blueprint: #1746c5;
+  --viewer-paper-stage: #f6f7f3;
+  --blue: #1746c5;
+  color-scheme: light;
+  color: var(--ink);
+  background: var(--viewer-surface);
+  font-family: "Lab Space Grotesk", system-ui, sans-serif;
+  font-weight: 500;
+  border-radius: 12px;
+  min-width: 0;
+}
+.study a:focus-visible, .study button:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.study[data-viewer-theme='dark'] {
+  --ink: #f0eef8;
+  --muted: #b5b0c4;
+  --line: #403c55;
+  --paper: #29263a;
+  --viewer-surface: #1e1c2f;
+  --viewer-raised: #2a273e;
+  --viewer-selected: #403a56;
+  --viewer-blueprint: #142653;
+  --viewer-paper-stage: #171a2c;
+  --blue: #b9a8ff;
+  color-scheme: dark;
+}
+
+.toolbar {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  min-height: 48px;
+  padding: 4px 16px;
+  border-bottom: 1px solid var(--line);
+}
+.theme {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.theme input {
+  appearance: none;
+  display: grid;
+  align-items: center;
+  width: 34px;
+  height: 20px;
+  margin: 0;
+  padding: 2px;
+  border: 1px solid #858294;
+  border-radius: 999px;
+  background: #79758a;
+  cursor: pointer;
+}
+.theme input::before {
+  content: '';
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+}
+.theme input:checked { background: #665496; }
+.theme input:checked::before { transform: translateX(13px); }
+.theme input:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }

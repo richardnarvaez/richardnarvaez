@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480">
+  <defs>
+    <radialGradient id="background" cx="32%" cy="24%" r="85%"><stop offset="0.000" stop-color="#373467"/><stop offset="0.500" stop-color="#212044"/><stop offset="1.000" stop-color="#15152a"/></radialGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+  <path d="M32 0H0V32" fill="none" stroke="white" stroke-opacity=".14"/>
+</pattern>
+
+    <clipPath id="cloth"><path d="M130 116Q205 73 290 111T518 102V291Q421 336 304 287T130 307Z"/></clipPath>
+    <pattern id="weave" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 .5h5M.5 0v5" stroke="#ffe2d9" stroke-opacity=".27"/></pattern>
+    <linearGradient id="folds"><stop stop-color="#141534" stop-opacity=".52"/><stop offset=".22" stop-color="#fff" stop-opacity=".21"/><stop offset=".43" stop-color="#281543" stop-opacity=".55"/><stop offset=".65" stop-color="#fff" stop-opacity=".25"/><stop offset=".88" stop-color="#291553" stop-opacity=".5"/><stop offset="1" stop-color="#17132f" stop-opacity=".32"/></linearGradient>
+  </defs>
+  <path fill="url(#background)" d="M0 0h640v480H0z"/>
+  <path fill="url(#grid)" opacity=".5" d="M0 0h640v480H0z"/>
+
+    <path d="M124 99v246" stroke="#b5bbec" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="124" cy="96" r="8" fill="#e2ddff"/>
+    <g clip-path="url(#cloth)">
+      <path d="M130 70h388v275H130z" fill="#775cd2"/>
+      <path d="M120 226Q205 143 290 183T530 170V249Q429 301 304 247T120 265Z" fill="#f5bd89"/>
+      <path d="M130 70h388v275H130z" fill="url(#weave)"/>
+      <path d="M130 70h388v275H130z" fill="url(#folds)"/>
+    </g>
+    <path d="M131 117Q205 74 290 112T517 103V291Q421 336 304 287T131 307Z" fill="none" stroke="#ebe0ff" stroke-opacity=".5" stroke-width="2"/>
+    <path d="M419 75q52-17 95-13m-64 272q42 0 71-16" fill="none" stroke="#bdb2fc" stroke-width="2" stroke-dasharray="5 8" opacity=".68"/>
+</svg>
