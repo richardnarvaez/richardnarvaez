@@ -17,18 +17,21 @@ interface Options {
 }
 
 const focusables = (el: HTMLElement) =>
-  [...el.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])')].filter((n) => !n.closest("[hidden]"))
+  [...el.querySelectorAll<HTMLElement>('a[href], button, input:not([type="hidden"]), select, textarea, summary, [tabindex]')].filter((n) => n.tabIndex >= 0 && !n.matches(":disabled") && n.getClientRects().length > 0)
 
 export function initDrawers(root: HTMLElement, options: Options = {}): DrawerController {
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches
   const drawers = [...root.querySelectorAll<HTMLElement>("[data-drawer]")]
   let openDrawer: HTMLElement | null = null
+  const hideTimers = new WeakMap<HTMLElement, ReturnType<typeof setTimeout>>()
   let opener: HTMLElement | null = null
 
   const open = (drawer: HTMLElement, from?: HTMLElement | null) => {
     if (openDrawer && openDrawer !== drawer) close(false)
     opener = from ?? (document.activeElement as HTMLElement | null)
     openDrawer = drawer
+    clearTimeout(hideTimers.get(drawer))
+    hideTimers.delete(drawer)
     drawer.hidden = false
     // Forces layout with the panel down before animating it up.
     void drawer.offsetHeight
@@ -47,6 +50,7 @@ export function initDrawers(root: HTMLElement, options: Options = {}): DrawerCon
     drawer.classList.remove("is-open")
     document.documentElement.style.overflow = ""
     const done = () => {
+      hideTimers.delete(drawer)
       drawer.hidden = true
       drawer.querySelector<HTMLElement>("[data-drawer-panel]")!.style.translate = ""
       const scrim = drawer.querySelector<HTMLElement>(".drawer__scrim")!
@@ -54,7 +58,7 @@ export function initDrawers(root: HTMLElement, options: Options = {}): DrawerCon
       scrim.style.removeProperty("-webkit-backdrop-filter")
     }
     if (reduced) done()
-    else setTimeout(done, 480)
+    else hideTimers.set(drawer, setTimeout(done, 480))
     if (restoreFocus) opener?.focus()
     options.onClose?.(drawer)
   }
