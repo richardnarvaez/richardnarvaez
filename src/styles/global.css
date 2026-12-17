@@ -87,8 +87,6 @@ body {
 
 body {
   margin: 0;
-  /* Opens the profile name's view-timeline to the whole page (StickyName). */
-  timeline-scope: --profile-name;
   background: var(--page-accent-surface);
   color: rgb(var(--text-rgb));
   font-family: var(--font-sans);

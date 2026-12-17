@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" fill="none">
+  <defs><pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#8ce6c5" opacity=".12"/></pattern><linearGradient id="bg" x1="0" y1="0" x2="800" y2="600" gradientUnits="userSpaceOnUse"><stop stop-color="#19443d"/><stop offset="1" stop-color="#151320"/></linearGradient></defs>
+  <rect width="800" height="600" fill="url(#bg)"/><rect width="800" height="600" fill="url(#grid)"/>
+  <g stroke="#8ce6c5" stroke-width="2" stroke-dasharray="7 8" opacity=".6"><path d="M200 275h96m192 0h90M390 318v96h192M672 414V318"/></g>
+  <g fill="#1d2530" stroke="#8ce6c5" stroke-opacity=".5" stroke-width="2"><rect x="60" y="232" width="140" height="86" rx="12"/><rect x="296" y="232" width="192" height="86" rx="12"/><rect x="578" y="232" width="150" height="86" rx="12"/><rect x="578" y="374" width="150" height="80" rx="12" stroke-dasharray="5 5"/></g>
+  <rect x="296" y="232" width="192" height="86" rx="12" fill="#35252d" stroke="#ff866e" stroke-width="2"/>
+  <g fill="#eae4f2" font-family="system-ui,sans-serif" font-size="24" font-weight="600" text-anchor="middle"><text x="130" y="285">Next.js</text><text x="392" y="285">Convex</text><text x="653" y="285">R2</text><text x="653" y="422">Workers</text></g>
+  <text x="60" y="96" fill="#8ce6c5" font-family="monospace" font-size="18" letter-spacing="3">MY STARTER STACK</text>
+  <text x="60" y="164" fill="#f3edf8" font-family="system-ui,sans-serif" font-size="46" font-weight="650" letter-spacing="-2">Small start. Clear next steps.</text>
+  <g font-family="monospace" font-size="17"><text x="60" y="532" fill="#8ce6c5">01 MVP</text><text x="296" y="532" fill="#b5aec5">02 GROWTH</text><text x="578" y="532" fill="#b5aec5">03 SCALE</text></g>
+</svg>

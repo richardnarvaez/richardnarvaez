@@ -30,6 +30,8 @@ export const illustrations: GalleryItem[] = [
 ]
 
 export const photos: GalleryItem[] = [
+  { id: "wax-seal-creature", kind: "photo", name: "Wax Seal Creature", desc: "AI generated · Burgundy wax seal creature emblem.", ...local("/images/photos/wax-seal.webp", "/images/photos/wax-seal.webp"), ratio: 1 },
+  { id: "darkpixl-emblem", kind: "photo", name: "DarkPixl Emblem", desc: "DarkPixl icon on a blue grid.", ...local("/images/photos/darkpixl-emblem.webp", "/images/photos/darkpixl-emblem.webp"), ratio: 1 },
   { id: "madeira", kind: "photo", name: "Madeira Cliffs", desc: "Clouds wrapping the ridge before the sun opened the valley.", ...unsplashPair("photo-1764025721609-2bd1cf185f32"), ratio: 0.8 },
   { id: "landing-path", kind: "photo", name: "California", desc: "A quiet frame under the flight line with the city opening behind.", ...local("/images/photos/landing-path.webp", "/images/photos/large/landing-path.webp"), ratio: 0.75 },
   { id: "blue-valley", kind: "photo", name: "Blue Valley", desc: "A clear mountain basin with the horizon holding just one color.", ...unsplashPair("photo-1761671955448-f68ca9eec238"), ratio: 0.8 },

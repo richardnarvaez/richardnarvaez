@@ -1,6 +1,6 @@
 ---
 import "../styles/global.css"
-import { siteDescription, siteName, siteUrl } from "../site.config"
+import { siteDescription, siteLocation, siteName, siteUrl } from "../site.config"
 
 interface Props {
   title?: string
@@ -17,8 +17,7 @@ const socialImageUrl = new URL("/images/cover.jpg", Astro.site ?? siteUrl)
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="icon" href="/favicon.ico" />
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content={browserThemeColor} />
@@ -63,8 +62,8 @@ const socialImageUrl = new URL("/images/cover.jpg", Astro.site ?? siteUrl)
         url: siteUrl,
         address: {
           "@type": "PostalAddress",
-          addressLocality: "Madrid",
-          addressCountry: "ES",
+          addressLocality: siteLocation.city,
+          addressCountry: siteLocation.countryCode,
         },
       })}
     />

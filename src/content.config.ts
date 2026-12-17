@@ -44,6 +44,8 @@ const lab = defineCollection({
   loader: glob({ pattern: "**/*.mdx", base: "./src/content/lab" }),
   schema: z.object({
     title: z.string(),
+    /** Visual explainers use a wider canvas and a shorter header. */
+    presentation: z.enum(["article", "visual"]).default("article"),
     /** One line: what gets solved or designed. */
     summary: z.string(),
     kind: z.enum(["system", "exercise", "prototype"]),

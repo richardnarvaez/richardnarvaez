@@ -2,7 +2,7 @@
 // Progressive blur: N stacked layers, each with its own backdrop-filter and a
 // mask limiting it to a band. Overlapping, the radius grows towards the edge.
 // 
-// All the arithmetic happens at build: the client gets divs with inline styles,
+// All the arithmetic happens at build: the client gets spans with inline styles,
 // no JS. There is no native `linear-blur()` in CSS yet (csswg-drafts#13285).
 
 type Position = "top" | "bottom" | "left" | "right"
@@ -86,7 +86,7 @@ const layers = Array.from({ length: divCount }, (_, index) => {
 const isVertical = position === "top" || position === "bottom"
 ---
 
-<div
+<span
   class:list={["gradual-blur", `gradual-blur--${position}`, className]}
   style={`--gb-size: ${height}; --gb-opacity: ${opacity}; --gb-z: ${zIndex};`}
   aria-hidden="true"
@@ -94,13 +94,13 @@ const isVertical = position === "top" || position === "bottom"
 >
   {
     layers.map((layer) => (
-      <div
+      <span
         class="gradual-blur__layer"
         style={`mask-image: ${layer.mask}; -webkit-mask-image: ${layer.mask}; backdrop-filter: ${layer.blur}; -webkit-backdrop-filter: ${layer.blur};`}
       />
     ))
   }
-</div>
+</span>
 
 <style>
   .gradual-blur {

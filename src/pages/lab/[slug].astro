@@ -27,7 +27,7 @@ const { entry } = Astro.props
     <span class="lab-page__handle label">{siteName.toLowerCase().replace(/\s+/g, ".")}</span>
   </header>
 
-  <main id="content" class="lab-page">
+  <main id="content" class:list={["lab-page", { "lab-page--visual": entry.data.presentation === "visual" }]}>
     <LabEntry entry={entry} />
   </main>
 </BaseLayout>
@@ -86,5 +86,9 @@ const { entry } = Astro.props
     max-width: 46rem;
     margin: 0 auto;
     padding: clamp(2.5rem, 6vh, 4rem) clamp(1.25rem, 4vw, 2rem) clamp(4rem, 10vh, 6rem);
+  }
+
+  .lab-page--visual {
+    max-width: var(--bp-max);
   }
 </style>

@@ -1,0 +1,19 @@
+---
+import { toolLogoById } from "../../data/tool-logos"
+
+interface Props { id: string; size?: number }
+const { id, size = 24 } = Astro.props
+const logo = id === "next" ? undefined : toolLogoById.get(id)
+const assetId = id === "next" ? "nextdotjs" : id
+---
+
+{logo ? (
+  <svg width={size} height={size} viewBox={logo.viewBox} fill="currentColor" aria-hidden="true" set:html={logo.body.replaceAll('fill="#000"', 'fill="currentColor"')} />
+) : (
+  <img src={`/images/stack/${assetId}.svg`} width={size} height={size} alt="" aria-hidden="true" loading="lazy" decoding="async" />
+)}
+
+<style>
+  svg, img { display: block; flex: none; }
+  img { filter: invert(1); }
+</style>

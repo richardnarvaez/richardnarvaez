@@ -19,7 +19,7 @@ const { Content } = await render(entry)
 const Heading = headingLevel
 ---
 
-<article class="lab-entry">
+<article class:list={["lab-entry", { "lab-entry--visual": data.presentation === "visual" }]}>
   <header class="lab-entry__head">
     <p class="lab-entry__meta label">
       <span class="lab-entry__kind">{KIND_LABEL[data.kind]}</span>
@@ -29,11 +29,11 @@ const Heading = headingLevel
     </p>
     <Heading class="lab-entry__title" id={titleId}>{data.title}</Heading>
     <p class="lab-entry__summary">{data.summary}</p>
-    <dl class="lab-entry__facts label">
+    {data.presentation !== "visual" && <dl class="lab-entry__facts label">
       {data.source && <div><dt>source</dt><dd>{data.source}</dd></div>}
       {data.stack.length > 0 && <div><dt>stack</dt><dd>{data.stack.join(" · ")}</dd></div>}
       {data.tags.length > 0 && <div><dt>tags</dt><dd>{data.tags.join(" · ")}</dd></div>}
-    </dl>
+    </dl>}
 
     {
       data.status === "unsolved" && (
@@ -76,7 +76,7 @@ const Heading = headingLevel
     )
   }
 
-  <div class="lab-entry__body">
+  <div class={data.presentation === "visual" ? "lab-entry__visual" : "lab-entry__body"}>
     <Content />
   </div>
 </article>
@@ -233,6 +233,18 @@ const Heading = headingLevel
     margin-top: 2rem;
     font-size: 1rem;
     line-height: 1.65;
+  }
+
+  .lab-entry--visual .lab-entry__title {
+    max-width: 18ch;
+    font-family: var(--font-sans);
+    font-size: clamp(2.25rem, 5.5vw, 3.75rem);
+    line-height: 1.08;
+    letter-spacing: -0.055em;
+  }
+
+  .lab-entry__visual {
+    margin-top: 1.75rem;
   }
 
   .lab-entry__body :global(h2) {

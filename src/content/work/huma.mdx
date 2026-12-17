@@ -1,92 +1,32 @@
 ---
 name: "Huma Legends"
-tagline: "Learn English and Spanish vocabulary through illustrated stories from around the world."
+tagline: "Learn English and Spanish vocabulary through short vertical videos."
 icon: "/images/apps/huma.webp"
 tint: "#3b2f7a"
-role: "Product, design & iOS development"
+role: "Product, design & mobile development"
 period: "2023 — present"
 platform: "iOS"
 stack: ["Swift", "React Native", "Python", "Convex", "Stripe", "AWS", "Railway", "Cloudflare"]
 year: 2023
-sticker: "Soon"
 links:
   - label: "Website"
-    href: "https://huma.darkpixl.com"
+    href: "https://huma.vinueza.dev/"
 metrics:
   - value: "2"
     label: "languages"
-  - value: "iOS"
-    label: "native app"
-  - value: "Mixed"
-    label: "illustration · video · AI"
+  - value: "Short clips"
+    label: "vertical video"
 order: 1
 ---
 
-import Metric from "../../components/case/Metric.astro"
-import Flow from "../../components/case/Flow.astro"
-import Decision from "../../components/case/Decision.astro"
-import Figure from "../../components/case/Figure.astro"
-import Callout from "../../components/case/Callout.astro"
+## Vocabulary in context
 
-## The problem
+Huma Legends is a mobile app for learning words in English and Spanish. Short videos give each word a scene, so learners can see what it means and hear how it sounds in context.
 
-Vocabulary apps drill words out of context. People memorize lists, forget them a week later and quit.
+## From illustrated stories to short videos
 
-Huma teaches words **inside a story**: a legend from a real place, told with illustrators from different countries and, alongside them, video and AI-made pieces. Each new word appears where it matters.
+Huma started with illustrated stories. The original concept didn’t work out, so I kept the goal of teaching vocabulary in context and rebuilt the experience around short vertical videos.
 
-## What I built
+## Designed for short sessions
 
-<Flow
-  steps={[
-    { label: "Story", note: "A legend from a real place, one chapter at a time" },
-    { label: "Words in context", note: "Tap any word, hear it, keep it" },
-    { label: "Review", note: "Spaced repetition on what you kept" },
-    { label: "Progress", note: "Streaks and a map of visited places" },
-  ]}
-/>
-
-## Key decisions
-
-<Decision
-  title="Native SwiftUI instead of cross-platform"
-  why="Reading and audio have to feel instant. Native gave the smoothest text rendering and offline playback with the least code."
-  tradeoff="Android has to wait."
-/>
-
-<Decision
-  title="Convex as the backend"
-  why="Realtime sync of progress between devices came for free, and the schema lives next to the client code."
-  tradeoff="A smaller ecosystem than Postgres; I keep the data model simple on purpose."
-/>
-
-<Decision
-  title="Stories before features"
-  why="Every release ships at least one new legend. The content is the product; features follow what readers ask for."
-/>
-
-<Decision
-  title="Illustrators from each place, not one house style"
-  why="A legend from Ecuador should look Ecuadorian. Local artists bring that; video and AI-made pieces fill the gaps and keep the release pace."
-  tradeoff="Less visual uniformity across stories, more coordination."
-/>
-
-## Architecture
-
-<Flow
-  direction="vertical"
-  steps={[
-    { label: "SwiftUI client", note: "Reader, audio, review engine, offline cache" },
-    { label: "Convex", note: "Auth, progress, story catalogue, realtime sync" },
-    { label: "Stripe", note: "Subscriptions and receipts" },
-    { label: "Content pipeline", note: "Illustration, video, AI pieces and audio processed at build time" },
-  ]}
-/>
-
-<Callout>
-  Replace these notes with the real numbers and the screens you want to show.
-  Wireframes and diagrams go in with the `Figure` component, one image per figure.
-</Callout>
-
-## What I learned
-
-Short, illustrated chapters beat long lessons. The first version had ten-minute stories; nobody finished them. Two-minute chapters doubled completion.
+I designed and built the app in React Native around short, vertical clips. The portrait format fits how people hold their phones, and a single clip gives learners a short, self-contained moment to pick up new vocabulary.

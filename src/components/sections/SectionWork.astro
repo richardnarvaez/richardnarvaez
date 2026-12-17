@@ -33,8 +33,6 @@ const LAYOUT: Layout = "concentric"
 const isOrbit = (LAYOUT as Layout) === "orbit"
 
 // orbit
-const HUB_SIZE = 96
-const RING_SIZE = 72
 const RING_RX = 256
 const RING_RY = 138
 const COL_X = 392
@@ -74,17 +72,13 @@ type AppNode = {
   initial?: string
   tint?: string
   open?: string
-  soon?: boolean
   /** Retired years ago: greyscale plus an R.I.P. label. */
   dead?: boolean
-  sticker?: string
   stacks: string[]
   /** Light tile: the initial goes dark. */
   light?: boolean
   x: number
   y: number
-  size: number
-  rot: number
 }
 
 const RAD = Math.PI / 180
@@ -102,9 +96,7 @@ const base = cases.map((entry) => ({
   initial: entry.data.icon ? undefined : entry.data.name[0],
   tint: entry.data.tint,
   open: entry.data.draft ? undefined : `case:${entry.id}`,
-  soon: entry.data.draft && entry.data.status !== "discontinued",
   dead: entry.data.status === "discontinued",
-  sticker: entry.data.sticker,
   stacks: entry.data.stack as string[],
   light: entry.data.tint?.toLowerCase() === "#fff",
 }))
@@ -121,8 +113,6 @@ const orbitNodes = (): AppNode[] => {
       ...entry,
       x: isHub ? 0 : Math.cos(angle) * RING_RX,
       y: CLUSTER_Y + (isHub ? 0 : Math.sin(angle) * RING_RY),
-      size: isHub ? HUB_SIZE : RING_SIZE,
-      rot: isHub ? -6 : ((k * 137) % 17) - 8,
     }
   })
 }
@@ -156,21 +146,14 @@ const deg = (name: string) => degree.get(name) ?? 0
 
 const concentricNodes = (): AppNode[] => {
   const order = seriate(base)
-  const degs = base.map((n) => n.stacks.length)
-  const lo = Math.min(...degs)
-  const hi = Math.max(...degs)
   return base.map((entry) => {
     const k = order.indexOf(entry)
     /* The 20° offset keeps an icon from sitting right above the core stack. */
     const angle = (-70 + (360 / order.length) * k) * RAD
-    // Size carries weight too: more stack, bigger icon.
-    const t = hi === lo ? 1 : (entry.stacks.length - lo) / (hi - lo)
     return {
       ...entry,
       x: sup(Math.cos(angle)) * APP_RX,
       y: CLUSTER_Y + sup(Math.sin(angle)) * APP_RY,
-      size: Math.round(56 + t * 16),
-      rot: ((k * 137) % 15) - 7,
     }
   })
 }
@@ -287,30 +270,6 @@ const concentricChips = () => {
 const stackChips = (isOrbit ? orbitChips() : concentricChips())
   .map(withLogo)
   .map((c) => pin(`stack:${c.name}`, c))
-const chipByName = new Map(stackChips.map((c) => [c.name, c]))
-
-// orbit bends in a horizontal S; concentric bows towards the centre so the
-// radii converge instead of crossing.
-const linkPath = (ax: number, ay: number, bx: number, by: number) => {
-  if (isOrbit) {
-    const midX = (ax + bx) / 2
-    return `M${ax} ${ay} C${midX} ${ay}, ${midX} ${by}, ${bx} ${by}`
-  }
-  const k = 0.14
-  const cx = ((ax + bx) / 2) * (1 - k)
-  const cy = CLUSTER_Y + ((ay + by) / 2 - CLUSTER_Y) * (1 - k)
-  return `M${ax} ${ay} Q${cx.toFixed(1)} ${cy.toFixed(1)}, ${bx} ${by}`
-}
-
-const links = appNodes.flatMap((node) =>
-  node.stacks.flatMap((name) => {
-    const chip = chipByName.get(name)
-    if (!chip) return []
-    return [{ app: node.id, stack: name, d: linkPath(node.x, node.y, chip.x, chip.y) }]
-  }),
-)
-
-
 
 ---
 
@@ -318,7 +277,7 @@ const links = appNodes.flatMap((node) =>
   <SectionHeader
     class="work__header"
     claim="Products that shipped, not demos."
-    context="The stack behind each one, and the decision that cost the most. Drag the canvas, open any app to read it."
+    context="Use the dock to explore the apps and see the tools behind each one."
     titleId="work-title"
   />
 
@@ -332,9 +291,9 @@ const links = appNodes.flatMap((node) =>
           <div class="canvas__dots" aria-hidden="true"></div>
           <div class="canvas__layer canvas__layer--diagram" id="layer-apps">
             <div class="canvas__cluster">
-                    <div class="diagram" data-diagram data-cluster-y={CLUSTER_Y}>
+                    <div class="diagram" data-diagram>
                       <svg class="diagram__links" viewBox="-640 -320 1280 640" width="1280" height="640" aria-hidden="true">
-                        {links.map((l) => <path d={l.d} data-link-app={l.app} data-link-stack={l.stack} />)}
+                        <path data-dock-links />
                         <defs>
                           <marker id="diagram-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
                             <path d="M0 0.5 7 4 0 7.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
@@ -355,33 +314,34 @@ const links = appNodes.flatMap((node) =>
                         </span>
                       ))}
 
-                      {appNodes.map((node) => {
-                        const style = `--x: ${node.x.toFixed(1)}px; --y: ${node.y.toFixed(1)}px; --w: ${node.size}px; --h: ${node.size}px; --rot: ${node.rot}deg;`
-                        const tile = (
-                          <span class:list={["piece__tile", { "piece__tile--light": node.light, "piece__tile--dead": node.dead }]} style={node.tint ? `background: ${node.tint};` : undefined}>
-                            {node.src && <img src={node.src} loading="lazy" decoding="async" draggable="false" alt="" />}
-                            {node.initial && <span class="piece__initial">{node.initial}</span>}
-                          </span>
-                        )
-                        const inner = (
-                          <>
-                            {tile}
-                            <span class="node__name">{node.name}</span>
-                            {node.sticker && <span class="node__sticker" aria-hidden="true">{node.sticker}</span>}
-                          </>
-                        )
-                        return node.open ? (
-                          <button type="button" class="piece node" style={style} data-open={node.open} data-app={node.id} data-stacks={node.stacks.join("|")} aria-label={node.name}>
-                            {inner}
-                          </button>
-                        ) : (
-                          <span class="piece piece--static node" style={style} data-app={node.id} data-stacks={node.stacks.join("|")}>
-                            {inner}
-                          </span>
-                        )
-                      })}
                     </div>
             </div>
+          </div>
+        </div>
+
+        <div class="app-dock" data-app-dock role="group" aria-label="Browse projects">
+          <button class="app-dock__arrow" type="button" data-step="-1" aria-label="Previous project">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6" /></svg>
+          </button>
+          <div class="app-dock__rail">
+            {base.map((node) => (
+              <button type="button" class="app-dock__app" data-app={node.id} data-case={node.open ? node.id : undefined}
+                data-stacks={node.stacks.join("|")} data-name={node.name}
+                aria-label={node.name} aria-pressed="false" hidden>
+                <span class:list={["piece__tile", { "piece__tile--light": node.light, "piece__tile--dead": node.dead }]}
+                  style={node.tint ? `background: ${node.tint};` : undefined}>
+                  {node.src && <img src={node.src} loading="lazy" decoding="async" draggable="false" alt="" />}
+                  {node.initial && <span class="piece__initial">{node.initial}</span>}
+                </span>
+              </button>
+            ))}
+          </div>
+          <button class="app-dock__arrow" type="button" data-step="1" aria-label="Next project">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
+          </button>
+          <div class="app-dock__caption">
+            <span data-app-name aria-live="polite"></span>
+            <button type="button" data-view-case hidden>View project ↗</button>
           </div>
         </div>
 
@@ -439,20 +399,9 @@ const links = appNodes.flatMap((node) =>
     white-space: nowrap;
   }
 
-  .diagram.is-editing .chip-node,
-  .diagram.is-editing .node {
-    cursor: grab;
-  }
+  .diagram.is-editing .chip-node { cursor: grab; }
+  .diagram.is-editing .chip-node:active { cursor: grabbing; }
 
-  .diagram.is-editing .chip-node:active,
-  .diagram.is-editing .node:active {
-    cursor: grabbing;
-  }
-
-  .diagram.is-editing .node:hover,
-  .diagram.is-editing .chip-node:hover {
-    scale: 1;
-  }
               /* Not on mobile: development happens on desktop. */
               @media (max-width: 900px) {
                 .dev-layout {
@@ -550,6 +499,7 @@ const links = appNodes.flatMap((node) =>
     let px = 0
     let py = 0
     const recenter = root.querySelector<HTMLElement>("[data-recenter]")
+    let queueLinks = () => {}
     const setPan = (x: number, y: number) => {
       px = clamp(x, BOUND_X)
       py = clamp(y, BOUND_Y)
@@ -557,6 +507,7 @@ const links = appNodes.flatMap((node) =>
       canvas.style.setProperty("--py", `${py.toFixed(1)}px`)
       // 24px of slack so a micro-drag does not light the button.
       recenter?.classList.toggle("is-on", Math.hypot(px, py) > 24)
+      queueLinks()
     }
 
     let drag: { id: number; sx: number; sy: number; bx: number; by: number; lx: number; ly: number; lt: number; vx: number; vy: number } | null = null
@@ -646,55 +597,7 @@ const links = appNodes.flatMap((node) =>
       true,
     )
 
-    // ── Diagram: only ONE app shows full connectors, the pinned one; the
-    //    rest sit at 10%. Hovering lights its own and dims everything else.
     const diagram = canvas.querySelector<HTMLElement>("[data-diagram]")
-    if (diagram) {
-      const nodes = [...diagram.querySelectorAll<HTMLElement>("[data-app]")]
-      const chips = [...diagram.querySelectorAll<HTMLElement>("[data-stack]")]
-      const paths = [...diagram.querySelectorAll<SVGPathElement>("path[data-link-app]")]
-      let pinned = nodes.some((n) => n.dataset.app === "huma") ? "huma" : nodes[0]?.dataset.app ?? ""
-
-      const clear = () => {
-        diagram.classList.remove("has-focus")
-        for (const el of [...nodes, ...chips, ...paths]) el.classList.remove("is-lit")
-      }
-      // Also dims unrelated nodes and chips, but only while a pointer is over one.
-      const focusApp = (id: string, dim: boolean) => {
-        clear()
-        diagram.classList.toggle("has-focus", dim)
-        const node = nodes.find((n) => n.dataset.app === id)
-        node?.classList.add("is-lit")
-        const stacks = new Set((node?.dataset.stacks ?? "").split("|").filter(Boolean))
-        for (const chip of chips) if (stacks.has(chip.dataset.stack!)) chip.classList.add("is-lit")
-        for (const path of paths) if (path.dataset.linkApp === id) path.classList.add("is-lit")
-      }
-      const focusStack = (name: string) => {
-        clear()
-        diagram.classList.add("has-focus")
-        chips.find((c) => c.dataset.stack === name)?.classList.add("is-lit")
-        const apps = new Set(paths.filter((p) => p.dataset.linkStack === name).map((p) => p.dataset.linkApp!))
-        for (const node of nodes) if (apps.has(node.dataset.app!)) node.classList.add("is-lit")
-        for (const path of paths) if (path.dataset.linkStack === name) path.classList.add("is-lit")
-      }
-      const restore = () => focusApp(pinned, false)
-
-      for (const node of nodes) {
-        const id = node.dataset.app!
-        node.addEventListener("pointerenter", () => {
-          pinned = id
-          focusApp(id, true)
-        })
-        node.addEventListener("focus", () => {
-          pinned = id
-          focusApp(id, true)
-        })
-        node.addEventListener("blur", restore)
-      }
-      for (const chip of chips) chip.addEventListener("pointerenter", () => focusStack(chip.dataset.stack!))
-      diagram.addEventListener("pointerleave", restore)
-      restore()
-    }
 
     // ── Drawers ────────────────────────────────────────────────────────
     // Opening, focus, Escape and drag live in scripts/drawers.ts, shared with
@@ -801,6 +704,7 @@ const links = appNodes.flatMap((node) =>
       large.src = datum.full
       if (lbName) lbName.textContent = datum.name
       if (lbDesc) lbDesc.textContent = datum.desc
+      lightbox.classList.toggle("lightbox--no-image-shadow", id === "wax-seal-creature")
       lightbox.hidden = false
       lightbox.classList.remove("is-settled")
       lbImg.style.transition = "none"
@@ -867,12 +771,91 @@ const links = appNodes.flatMap((node) =>
       if (piece) route(piece)
     })
 
-    // Triggers outside this section, like the bento's Photography card: only
-    // the ones pointing at cases, images or the gallery.
+    const dock = display.querySelector<HTMLElement>("[data-app-dock]")
+    if (dock && diagram) {
+      const apps = [...dock.querySelectorAll<HTMLButtonElement>("[data-app]")]
+      const chips = [...diagram.querySelectorAll<HTMLElement>("[data-stack]")]
+      const name = dock.querySelector<HTMLElement>("[data-app-name]")!
+      const view = dock.querySelector<HTMLButtonElement>("[data-view-case]")!
+      const rail = dock.querySelector<HTMLElement>(".app-dock__rail")!
+      const links = diagram.querySelector<SVGPathElement>("[data-dock-links]")!
+      let selected = Math.max(0, apps.findIndex((app) => app.dataset.app === "huma"))
+      let animationFrame = 0
+
+      queueLinks = () => {
+        if (animationFrame) return
+        animationFrame = requestAnimationFrame(() => {
+          animationFrame = 0
+          const matrix = links.getScreenCTM()
+          if (!matrix) return
+          const inverse = matrix.inverse()
+          const railBox = rail.getBoundingClientRect()
+          const start = new DOMPoint(railBox.left + railBox.width / 2, railBox.top).matrixTransform(inverse)
+          const paths = chips.filter((chip) => chip.classList.contains("is-lit")).map((chip) => {
+            const box = chip.getBoundingClientRect()
+            const end = new DOMPoint(box.left + box.width / 2, box.top + box.height / 2).matrixTransform(inverse)
+            const bend = (start.y + end.y) / 2
+            return `M${start.x} ${start.y} C${start.x} ${bend} ${end.x} ${bend} ${end.x} ${end.y}`
+          })
+          links.setAttribute("d", paths.join(" "))
+        })
+      }
+
+      const selectApp = (index: number, moveFocus = false) => {
+        selected = (index + apps.length) % apps.length
+        const active = apps[selected]
+        const stacks = new Set((active.dataset.stacks ?? "").split("|"))
+        apps.forEach((app, appIndex) => {
+          const forward = (appIndex - selected + apps.length) % apps.length
+          const offset = forward > apps.length / 2 ? forward - apps.length : forward
+          app.hidden = Math.abs(offset) > 2
+          app.style.setProperty("--offset", String(offset))
+          app.dataset.distance = String(Math.abs(offset))
+          app.setAttribute("aria-pressed", String(offset === 0))
+          app.tabIndex = offset === 0 ? 0 : -1
+        })
+        name.textContent = active.dataset.name ?? ""
+        view.hidden = !active.dataset.case
+        for (const chip of chips) chip.classList.toggle("is-lit", stacks.has(chip.dataset.stack ?? ""))
+        queueLinks()
+        if (moveFocus) active.focus()
+      }
+
+      if (apps.length) {
+        dock.querySelectorAll<HTMLButtonElement>("[data-step]").forEach((button) => {
+          button.addEventListener("click", () => selectApp(selected + Number(button.dataset.step)))
+        })
+        apps.forEach((app, index) => {
+          app.addEventListener("click", () => {
+            if (index === selected && app.dataset.case) openCase(app.dataset.case, app)
+            else selectApp(index, true)
+          })
+        })
+        dock.addEventListener("keydown", (event) => {
+          if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return
+          event.preventDefault()
+          selectApp(selected + (event.key === "ArrowLeft" ? -1 : 1), rail.contains(document.activeElement))
+        })
+        view.addEventListener("click", () => {
+          const slug = apps[selected].dataset.case
+          if (slug) openCase(slug, view)
+        })
+        new ResizeObserver(queueLinks).observe(display)
+        selectApp(selected)
+      }
+    }
+
+    // External cards have full-page links as a fallback if the drawer is absent.
     document.addEventListener("click", (event) => {
       const el = (event.target as HTMLElement).closest<HTMLElement>("[data-open]")
       if (!el || root.contains(el)) return
       const kind = el.dataset.open!.split(":")[0]
+      if (kind === "case" && el instanceof HTMLAnchorElement) {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+        const slug = el.dataset.open!.slice("case:".length)
+        if (!document.getElementById(`drawer-${slug}`)) return
+        event.preventDefault()
+      }
       if (kind === "case" || kind === "image" || kind === "gallery") route(el)
     })
 
@@ -900,7 +883,6 @@ const links = appNodes.flatMap((node) =>
 
       if (bar && cluster && editBtn && saveBtn && clearBtn && status) {
         const layout = display.dataset.layout ?? "concentric"
-        const clusterY = Number(diagram.dataset.clusterY ?? 0)
         const moved = new Set<string>()
         let editing = false
 
@@ -911,28 +893,7 @@ const links = appNodes.flatMap((node) =>
           x: parseFloat(el.style.getPropertyValue("--x")) || 0,
           y: parseFloat(el.style.getPropertyValue("--y")) || 0,
         })
-        const keyOf = (el: HTMLElement) =>
-          el.dataset.stack ? `stack:${el.dataset.stack}` : el.dataset.app ? `app:${el.dataset.app}` : null
-
-        // Same path the server computes, so connectors follow while dragging.
-        const redraw = () => {
-          for (const path of diagram.querySelectorAll<SVGPathElement>("[data-link-app]")) {
-            const node = diagram.querySelector<HTMLElement>(`.node[data-app="${path.dataset.linkApp}"]`)
-            const chip = diagram.querySelector<HTMLElement>(`.chip-node[data-stack="${path.dataset.linkStack}"]`)
-            if (!node || !chip) continue
-            const a = at(node)
-            const b = at(chip)
-            if (layout === "orbit") {
-              const mx = (a.x + b.x) / 2
-              path.setAttribute("d", `M${a.x} ${a.y} C${mx} ${a.y}, ${mx} ${b.y}, ${b.x} ${b.y}`)
-            } else {
-              const k = 0.14
-              const cx = ((a.x + b.x) / 2) * (1 - k)
-              const cy = clusterY + ((a.y + b.y) / 2 - clusterY) * (1 - k)
-              path.setAttribute("d", `M${a.x} ${a.y} Q${cx.toFixed(1)} ${cy.toFixed(1)}, ${b.x} ${b.y}`)
-            }
-          }
-        }
+        const keyOf = (el: HTMLElement) => `stack:${el.dataset.stack}`
 
         editBtn.addEventListener("click", () => {
           editing = !editing
@@ -948,7 +909,7 @@ const links = appNodes.flatMap((node) =>
 
         diagram.addEventListener("pointerdown", (event) => {
           if (!editing) return
-          const el = (event.target as HTMLElement).closest<HTMLElement>(".chip-node, .node")
+          const el = (event.target as HTMLElement).closest<HTMLElement>(".chip-node")
           if (!el) return
           // Stop here or the whole canvas starts panning.
           event.preventDefault()
@@ -967,7 +928,7 @@ const links = appNodes.flatMap((node) =>
           const k = scaleOf()
           moving.el.style.setProperty("--x", `${(moving.ox + (event.clientX - moving.sx) / k).toFixed(1)}px`)
           moving.el.style.setProperty("--y", `${(moving.oy + (event.clientY - moving.sy) / k).toFixed(1)}px`)
-          redraw()
+          queueLinks()
         })
 
         window.addEventListener("pointerup", () => {
@@ -989,11 +950,7 @@ const links = appNodes.flatMap((node) =>
         saveBtn.addEventListener("click", async () => {
           const positions: Record<string, [number, number]> = {}
           for (const key of moved) {
-            const el = diagram.querySelector<HTMLElement>(
-              key.startsWith("stack:")
-                ? `.chip-node[data-stack="${key.slice(6)}"]`
-                : `.node[data-app="${key.slice(4)}"]`,
-            )
+            const el = diagram.querySelector<HTMLElement>(`.chip-node[data-stack="${CSS.escape(key.slice(6))}"]`)
             if (!el) continue
             const p = at(el)
             positions[key] = [Math.round(p.x), Math.round(p.y)]
@@ -1110,7 +1067,7 @@ const links = appNodes.flatMap((node) =>
   .work__tools {
     position: absolute;
     right: 0.9rem;
-    bottom: 0.9rem;
+    top: 1.6rem;
     z-index: 20;
     display: flex;
     align-items: center;
@@ -1150,7 +1107,7 @@ const links = appNodes.flatMap((node) =>
     --cluster-scale: 1;
 
     position: absolute;
-    inset: 0;
+    inset: 0 0 6rem;
     cursor: grab;
     touch-action: none;
     user-select: none;
@@ -1158,11 +1115,6 @@ const links = appNodes.flatMap((node) =>
 
   .canvas.is-panning {
     cursor: grabbing;
-  }
-
-  /* Pieces take no events while panning: no stray hover or click. */
-  .canvas.is-panning .piece {
-    pointer-events: none;
   }
 
   .canvas__dots {
@@ -1183,7 +1135,7 @@ const links = appNodes.flatMap((node) =>
   .canvas__cluster {
     position: absolute;
     left: 50%;
-    top: 50%;
+    top: calc(50% + clamp(50px, 12vh, 100px));
     width: 0;
     height: 0;
     translate: var(--px) var(--py);
@@ -1212,27 +1164,12 @@ const links = appNodes.flatMap((node) =>
     pointer-events: none;
   }
 
-  /* Connectors sit at 10% unless their app is pinned or focused. */
   .diagram__links path {
     fill: none;
     stroke: var(--line-tint);
     stroke-width: 1.2;
     stroke-dasharray: 4 5;
     marker-end: url(#diagram-arrow);
-    opacity: 0.1;
-    transition:
-      stroke 220ms ease,
-      opacity 220ms ease;
-  }
-
-  /* Pinned: full connectors, dashed, in the base ink. */
-  .diagram__links path.is-lit {
-    opacity: 1;
-  }
-
-  .diagram.has-focus .diagram__links path.is-lit {
-    stroke: var(--page-accent);
-    stroke-width: 1.5;
   }
 
   .chip-node {
@@ -1284,11 +1221,6 @@ const links = appNodes.flatMap((node) =>
     background: #fff;
   }
 
-  .diagram.has-focus .chip-node:not(.is-lit) {
-    opacity: 0.35;
-    filter: grayscale(1) blur(var(--blur-away));
-  }
-
   .chip-node.is-lit {
     filter: grayscale(0);
     opacity: 1;
@@ -1297,88 +1229,110 @@ const links = appNodes.flatMap((node) =>
     color: #fff;
   }
 
-  .node {
-    transition:
-      scale 260ms var(--ease-out),
-      opacity 220ms ease,
-      filter 260ms ease;
-  }
-
-  /*
-    The unrelated pieces blur as well as dim: it gives depth and separates what
-    is pointed at. Blurred per piece, not behind one layer, so the dotted grid
-    stays crisp and anchors the drag.
-  */
-  .diagram.has-focus .node:not(.is-lit) {
-    opacity: 0.4;
-    filter: blur(var(--blur-away));
-  }
-
-  .node__name {
+  .app-dock {
+    --slot: clamp(2.65rem, 7.6vw, 4.5rem);
     position: absolute;
-    top: calc(100% + 0.5rem);
-    left: 50%;
-    translate: -50% 0;
-    font-size: 0.74rem;
-    font-weight: 600;
-    white-space: nowrap;
-    color: rgb(var(--text-rgb) / 0.82);
-  }
-
-  /* Sticker: rotated slightly so it does not land on a neighbour's name. */
-  .node__sticker {
-    position: absolute;
-    left: calc(100% - 0.6rem);
-    top: 50%;
-    padding: 0.22rem 0.5rem;
-    translate: 0 -50%;
-    rotate: 6deg;
-    border-radius: 0.3rem;
-    background: #f3e7c4;
-    font-family: var(--font-sans);
-    font-size: 0.58rem;
-    letter-spacing: 0.04em;
-    white-space: nowrap;
-    color: #2b2a45;
-    box-shadow: 0 6px 12px -8px rgba(0, 0, 0, 0.8);
-  }
-
-  /* ── Pieces ──────────────────────────────────────────────────────────── */
-  .piece {
-    position: absolute;
-    left: var(--x);
-    top: var(--y);
-    display: block;
-    width: var(--w);
-    height: var(--h);
-    padding: 0;
-    border: 0;
-    background: none;
-    translate: -50% -50%;
-    cursor: pointer;
-    transition: scale 260ms var(--ease-out);
-  }
-
-  /* Generous hover area: icon, gap and name are one target, so the pointer
-     never "leaves" while moving between them. */
-  .piece::before {
-    content: "";
-    position: absolute;
-    inset: -8px;
-  }
-
-  .node::before {
-    bottom: calc(-1.6rem - 8px);
-  }
-
-  .piece--static {
-    cursor: default;
-  }
-
-  .piece:hover,
-  .piece:focus-visible {
-    scale: 1.06;
     z-index: 2;
+    inset: auto 0.45rem 0.55rem;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.4rem;
+    width: max-content;
+    max-width: calc(100% - 0.9rem);
+    margin-inline: auto;
+  }
+
+  .app-dock__rail {
+    position: relative;
+    width: calc(5 * var(--slot));
+    max-width: 100%;
+    height: calc(var(--slot) + 0.45rem);
+    border-radius: 1.15rem;
+    background: rgb(var(--surface-rgb) / 0.88);
+    backdrop-filter: blur(14px);
+  }
+
+  .app-dock button {
+    color: inherit;
+    cursor: pointer;
+  }
+
+  .app-dock__arrow {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 1px solid var(--line-tint);
+    border-radius: 50%;
+    background: var(--surface-2);
+  }
+
+  .app-dock__arrow:hover,
+  .app-dock__caption button:hover {
+    border-color: var(--page-accent);
+  }
+
+  .app-dock__arrow svg {
+    width: 1rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .app-dock__app {
+    --w: clamp(2.5rem, 6vw, 3.65rem);
+    position: absolute;
+    left: calc(50% + var(--offset) * var(--slot));
+    top: 50%;
+    width: var(--slot);
+    height: var(--slot);
+    padding: calc((var(--slot) - var(--w)) / 2);
+    translate: -50% -50%;
+    background: transparent;
+    border: 0;
+    transition: left 220ms var(--ease-out);
+  }
+
+  .app-dock__app .piece__tile {
+    scale: 0.88;
+    transition: scale 220ms var(--ease-out);
+  }
+
+  .app-dock__app[aria-pressed="true"] .piece__tile {
+    scale: 1.1;
+    border-color: rgb(var(--text-rgb) / 0.52);
+  }
+
+  .app-dock__caption {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    min-height: 2rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+
+  .app-dock__caption button {
+    padding: 0.25rem 0.55rem;
+    border: 1px solid var(--line-tint);
+    border-radius: 999px;
+    background: var(--surface-2);
+    font-size: 0.72rem;
+  }
+
+  @media (max-width: 575px) {
+    .app-dock__rail { width: calc(3 * var(--slot)); }
+    .app-dock__app[data-distance="2"] { display: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .app-dock__app, .app-dock__app .piece__tile { transition: none; }
   }
 
   /* The icon face: app corners (24%), hairline border, contact shadow. */
@@ -1402,13 +1356,6 @@ const links = appNodes.flatMap((node) =>
       box-shadow 260ms ease;
   }
 
-  .piece:hover .piece__tile {
-    rotate: 0deg;
-    box-shadow:
-      0 22px 40px -12px rgba(2, 6, 23, 0.85),
-      inset 0 1px 0 rgba(255, 255, 255, 0.16);
-  }
-
   .piece__tile img {
     width: 100%;
     height: 100%;
@@ -1428,55 +1375,11 @@ const links = appNodes.flatMap((node) =>
     color: var(--surface-raised);
   }
 
-  .piece__tile--light .piece__soon {
-    background: rgba(19, 18, 34, 0.75);
-  }
-
-  /* Retired: greyscale and darker. Opaque so connectors do not show through. */
   .piece__tile--dead {
     filter: grayscale(1) brightness(0.82);
   }
 
-  .piece__soon--dead {
-    background: rgba(0, 0, 0, 0.7);
-    color: rgba(255, 255, 255, 0.85);
-  }
-
-  .piece--placeholder .piece__tile {
-    border-style: dashed;
-    border-color: var(--line-tint);
-    background: rgba(255, 255, 255, 0.02);
-    box-shadow: none;
-  }
-
-  .piece__plus {
-    font-size: calc(min(var(--w), var(--h)) * 0.45);
-    font-weight: 300;
-    line-height: 1;
-    color: rgba(255, 255, 255, 0.3);
-  }
-
-  .piece__soon {
-    position: absolute;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    padding: 0.15rem 0;
-    background: rgba(0, 0, 0, 0.55);
-    font-size: 0.5rem;
-    letter-spacing: 0.1em;
-    text-align: center;
-    text-transform: uppercase;
-    color: rgba(255, 255, 255, 0.8);
-  }
-
-
-
-
-
-
-
-  .work__display.has-drawer .canvas {
+  .work__display.has-drawer :is(.canvas, .app-dock) {
     pointer-events: none;
   }
 
@@ -1632,16 +1535,13 @@ const links = appNodes.flatMap((node) =>
       --cluster-scale: 0.66;
     }
 
+    .canvas__cluster {
+      top: calc(50% + 50px);
+    }
+
     .gallery {
       columns: 1;
     }
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .piece,
-    .piece__tile,
-    .piece__name {
-      transition: none;
-    }
-  }
 </style>
