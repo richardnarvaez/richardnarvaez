@@ -1,0 +1,268 @@
+---
+import BrandMark from "../icons/BrandMark.astro"
+import LaurelAward from "../icons/LaurelAward.astro"
+import WorkDrawer from "../work/WorkDrawer.astro"
+import { siteName, socialLinks } from "../../site.config"
+
+const email = "richard@vinueza.dev"
+const certifications = ["google", "aws", "harvard", "hackerrank", "cisco", "linkedin"] as const
+const awards = [
+  { title: "Hackathon", detail: "1st place, AI Challenge", scope: "National" },
+  { title: "Code Challenge", detail: "1st place, 2023", scope: "Regional" },
+  { title: "UISEK Hackathon", detail: "Finalists, 2022", scope: "National" },
+]
+
+const experience = [
+  {
+    company: "A2R",
+    location: "Madrid, Spain",
+    roles: [
+      {
+        title: "Product Engineer",
+        period: "Aug. 2025 – Present",
+        description: "Led development of a print-on-demand editor and cut PDF extraction time from about 16 seconds to 750 ms per page by combining AI with deterministic processing.",
+      },
+      {
+        title: "Full Stack Software Engineer",
+        period: "Jan. 2025 – Aug. 2025",
+        description: "Built an AI learning platform used by 500,000+ students across Spain and Latin America. Automated lesson creation, cutting it from weeks to about 30 minutes.",
+      },
+    ],
+  },
+  {
+    company: "DarkPixl, LLC",
+    location: "New Jersey, US",
+    roles: [
+      {
+        title: "Founder and Software Engineer",
+        period: "Nov. 2020 – May 2024",
+        description: "Led a remote team of five engineers building web products for international clients. Improved frontend performance and automated testing and deployments.",
+      },
+    ],
+  },
+  {
+    company: "Earlier experience",
+    location: "Ecuador",
+    roles: [
+      {
+        title: "Frontend and Mobile Development",
+        period: "2016 – 2020",
+        description: "Built web interfaces and mobile apps in frontend and mobile development roles and completed two internships.",
+      },
+    ],
+  },
+]
+---
+
+<div id="about-sheet">
+  <WorkDrawer id="about-drawer" labelledby="about-title">
+    <article class="about">
+      <header class="about__header">
+        <img src="/images/avatars/richard.webp" width="80" height="80" alt="" loading="lazy" decoding="async" />
+        <div>
+          <h2 id="about-title">About me</h2>
+          <p class="about__role">{siteName} · Product Engineer</p>
+        </div>
+      </header>
+
+      <p class="about__intro">
+        I design, build and ship digital products. I’ve been building for twelve years, over five of them professionally across different countries.
+      </p>
+      <div class="about__contact">
+        <a class="btn btn--solid" href={socialLinks.linkedin} target="_blank" rel="noopener noreferrer">Connect on LinkedIn</a>
+        <a class="btn btn--ghost" href={`mailto:${email}`}>{email}</a>
+      </div>
+
+      <section class="about__section" aria-labelledby="about-timeline-title">
+        <h3 id="about-timeline-title">Experience</h3>
+        <ol class="about__timeline">
+          {experience.map(({ company, location, roles }) => (
+            <li>
+              <h4>{company} <span class="about__location">· {location}</span></h4>
+              {roles.map(({ title, period, description }) => (
+                <div class="about__position">
+                  <div class="about__position-heading">
+                    <h5>{title}</h5>
+                    <p class="about__date">{period}</p>
+                  </div>
+                  <p class="about__summary">{description}</p>
+                </div>
+              ))}
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section class="about__section" aria-labelledby="about-certifications">
+        <h3 id="about-certifications">Certifications</h3>
+        <ul class="about__marks">
+          {certifications.map((name) => <li><BrandMark name={name} /></li>)}
+        </ul>
+      </section>
+
+      <section class="about__section" aria-labelledby="about-awards">
+        <h3 id="about-awards">Awards</h3>
+        <ul class="about__awards">
+          {awards.map(({ title, detail, scope }) => (
+            <li class="award">
+              <LaurelAward>
+                <p class="award__title">{title}</p>
+                <p class="award__detail">{detail}</p>
+                <span class="award__scope label">{scope}</span>
+              </LaurelAward>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </article>
+  </WorkDrawer>
+</div>
+
+<script>
+  import { initDrawers } from "../../scripts/drawers"
+
+  const root = document.getElementById("about-sheet")
+  const drawer = document.getElementById("about-drawer")
+  const trigger = document.getElementById("about-trigger")
+
+  if (root && drawer && trigger) {
+    const drawers = initDrawers(root)
+    trigger.addEventListener("click", () => {
+      if (drawer.hidden) drawers.open(drawer, trigger)
+    })
+  }
+</script>
+
+<style>
+  .about__header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding-right: 1.25rem;
+  }
+
+  .about__header img {
+    width: clamp(3rem, 10vw, 5rem);
+    height: auto;
+    flex: none;
+    border-radius: 24%;
+  }
+
+  .about h2 {
+    font-family: var(--font-bellota);
+    font-size: clamp(1.9rem, 5vw, 3rem);
+    line-height: 1.1;
+  }
+
+  .about__role, .about__summary, .about__date, .about__location {
+    color: rgb(var(--text-rgb) / 0.72);
+  }
+
+  .about__role { margin-top: 0.35rem; }
+  .about__intro { max-width: 52ch; margin-top: 1.25rem; line-height: 1.6; }
+
+  .about__contact {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 1.1rem;
+  }
+
+  .about__section {
+    padding-top: 1.6rem;
+    margin-top: 1.8rem;
+    border-top: 1px solid var(--line-tint);
+  }
+
+  .about h3 { font-size: 1.15rem; font-weight: 700; }
+  .about h4 { font-weight: 700; }
+  .about__timeline, .about__marks, .about__awards { list-style: none; padding: 0; margin: 1rem 0 0; }
+
+  .about__timeline li {
+    position: relative;
+    border-left: 1px solid var(--line-tint);
+    padding: 0 0 1.2rem 1rem;
+  }
+
+  .about__timeline li:last-child { padding-bottom: 0; }
+
+  .about__timeline li::before {
+    content: "";
+    position: absolute;
+    left: -0.2rem;
+    top: 0.44rem;
+    width: 0.35rem;
+    height: 0.35rem;
+    border-radius: 50%;
+    background: var(--page-accent);
+  }
+
+  .about__date { font-size: 0.76rem; margin-bottom: 0.2rem; }
+  .about__summary { margin-top: 0.18rem; font-size: 0.9rem; line-height: 1.55; }
+  .about__location { font-size: 0.85rem; font-weight: 400; }
+  .about__position { margin-top: 0.55rem; }
+  .about__position + .about__position { margin-top: 0.8rem; }
+
+  .about__position-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.2rem 1rem;
+  }
+
+  .about__position-heading h5 { font-weight: 600; }
+  .about__summary { max-width: 72ch; }
+  .about__marks {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 2.6rem;
+    color: rgb(var(--text-rgb) / 0.85);
+  }
+
+  .about__marks li {
+    --brand-mark-size: 2.2rem;
+    display: flex;
+  }
+  .about__awards {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1.5rem 3.2rem;
+    padding-block: clamp(1.5rem, 4vh, 2.5rem);
+  }
+
+  .award {
+    display: flex;
+    align-items: center;
+    color: rgba(255, 255, 255, 0.9);
+  }
+
+  .award__title {
+    margin: 0;
+    font-size: 0.9rem;
+    font-weight: 700;
+  }
+
+  .award__detail {
+    margin: 0.15rem 0 0;
+    font-size: 0.82rem;
+    color: rgb(var(--text-rgb) / 0.7);
+  }
+
+  .award__scope {
+    display: inline-block;
+    margin-top: 0.35rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    padding: 0.12rem 0.5rem;
+    font-size: 0.58rem;
+    letter-spacing: 0.08em;
+    color: rgb(var(--text-rgb) / 0.62);
+  }
+
+  @media (max-width: 640px) {
+    .about__awards { gap: 1.6rem; }
+  }
+</style>

@@ -1,19 +1,7 @@
 ---
 import BlueprintSection from "../layout/BlueprintSection.astro"
-import BlueprintDivider from "../layout/BlueprintDivider.astro"
 import WorldDotMap from "./WorldDotMap.astro"
-import BrandMark from "../icons/BrandMark.astro"
-import LaurelAward from "../icons/LaurelAward.astro"
-import { siteName, socialLinks } from "../../site.config"
-
-// The six logos come from the v1 branch; they are not redraws.
-const certifications = ["google", "aws", "harvard", "hackerrank", "cisco", "linkedin"] as const
-
-const awards = [
-  { title: "Hackathon", detail: "1st place, AI Challenge", scope: "National" },
-  { title: "Code Challenge", detail: "1st place, 2023", scope: "Regional" },
-  { title: "UISEK Hackathon", detail: "Finalists, 2022", scope: "National" },
-]
+import { siteName } from "../../site.config"
 ---
 
 <BlueprintSection id="profile" class="profile" label="01 — profile" ariaLabelledby="profile-name">
@@ -51,7 +39,7 @@ const awards = [
           <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path>
           <circle cx="12" cy="10" r="3"></circle>
         </svg>
-        EU / LATAM / CA <span class="profile__meta-note">(Work Permit)</span>
+        EU / LATAM / CA
       </li>
     </ul>
 
@@ -63,72 +51,13 @@ const awards = [
     <p class="profile__bio">
       <span class="profile__bio-claim">I design, build and ship digital products.</span>
       <span class="profile__bio-context">
-        Twelve years programming, five of them professional, across different countries.
+        Twelve years building, over five of them professionally across different countries.
       </span>
     </p>
-
-    <h3 class="profile__eyebrow">Certifications &amp; rewards</h3>
-
-    <div class="profile__certs">
-      <div class="profile__certs-rail">
-        <ul class="profile__certs-set">
-          {
-            certifications.map((name) => (
-              <li class="profile__cert">
-                <BrandMark name={name} class="profile__cert-mark" />
-              </li>
-            ))
-          }
-        </ul>
-        {/* Second copy: only reached when the row scrolls, and never read out. */}
-        <ul class="profile__certs-set profile__certs-set--clone" aria-hidden="true">
-          {
-            certifications.map((name) => (
-              <li class="profile__cert">
-                <BrandMark name={name} class="profile__cert-mark" />
-              </li>
-            ))
-          }
-        </ul>
-      </div>
-    </div>
-
-    <div class="profile__actions">
-      <a class="btn btn--solid" href={socialLinks.linkedin} target="_blank" rel="noreferrer noopener">
-        See on Linkedin
-      </a>
-      <a class="btn btn--ghost" href={socialLinks.github} target="_blank" rel="noreferrer noopener">
-        Github
-      </a>
-    </div>
   </div>
-
-  <div class="profile__divider">
-    <BlueprintDivider />
-  </div>
-
-  <ul class="profile__awards">
-    {
-      awards.map((award) => (
-        <li class="award">
-          <LaurelAward>
-            <p class="award__title">{award.title}</p>
-            <p class="award__detail">{award.detail}</p>
-            <span class="award__scope label">{award.scope}</span>
-          </LaurelAward>
-        </li>
-      ))
-    }
-  </ul>
 </BlueprintSection>
 
 <style>
-  /*
-    Sin overflow en la sección a propósito: un `hidden` la convertiría en
-    contenedor de scroll y rompería la view-timeline del nombre. El mapa ya
-    va enmascarado y el desborde horizontal lo recorta body (global.css).
-  */
-
   /*
     Mapa anclado a la esquina superior derecha, arrancando justo en la unión
     con el hero. Se desvanece hacia la izquierda y hacia abajo para que no
@@ -183,6 +112,8 @@ const awards = [
     text-align: center;
     /* A third of the avatar sits above the frame line, like a stamp on the edge. */
     margin-top: calc(var(--avatar-size) / -3);
+    /* Keep a clear pause between the bio and the next section divider. */
+    padding-bottom: clamp(4.5rem, 10vh, 6.5rem);
   }
 
   /*
@@ -227,43 +158,12 @@ const awards = [
     box-shadow: 0 18px 40px rgba(2, 6, 23, 0.45);
   }
 
-  /*
-    Publica su posición como --profile-name (la consume StickyName) y, al
-    salir por arriba, se encoge y se apaga: la barra fija recoge el relevo.
-  */
   .profile__name {
     margin: 1.6rem 0 0;
     font-family: var(--font-bellota);
     font-size: clamp(1.5rem, 3.4vw, 2rem);
     font-weight: 700;
     color: #fff;
-    view-timeline: --profile-name block;
-    transform-origin: top center;
-    animation: profileNameOut linear both;
-    animation-timeline: view();
-    /*
-      Se apaga mientras atraviesa la zona de la barra fija (5.5rem de alto):
-      empieza cuando su borde superior toca el borde inferior de la barra y
-      ha desaparecido un poco antes de llegar arriba.
-    */
-    animation-range: exit -5.5rem exit -0.75rem;
-  }
-
-  @keyframes profileNameOut {
-    from {
-      scale: 1;
-      opacity: 1;
-    }
-    to {
-      scale: 0.5;
-      opacity: 0;
-    }
-  }
-
-  @supports not (animation-timeline: view()) {
-    .profile__name {
-      animation: none;
-    }
   }
 
   /*
@@ -272,8 +172,7 @@ const awards = [
   */
   .profile__name,
   .profile__meta,
-  .profile__bio,
-  .profile__eyebrow {
+  .profile__bio {
     text-shadow:
       0 1px 2px rgb(var(--surface-rgb) / 0.9),
       0 0 14px rgb(var(--surface-rgb) / 0.8);
@@ -295,11 +194,6 @@ const awards = [
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
-  }
-
-  /* Quieter note: work permit in all three regions. */
-  .profile__meta-note {
-    color: rgb(var(--text-rgb) / 0.55); /* ≥ 4.5:1 sobre el fondo */
   }
 
   /*
@@ -329,186 +223,4 @@ const awards = [
     color: rgb(var(--text-rgb) / 0.6);
   }
 
-  .profile__eyebrow {
-    margin: 2.9rem 0 0;
-    font-family: var(--font-bellota);
-    font-size: 0.82rem;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: rgb(var(--text-rgb) / 0.72);
-  }
-
-  /*
-    The six marks fit on one line down to 467px and then wrap, which left a
-    stray second row. Below that they run as a loop instead: two identical sets
-    on a rail, faded at both ends so nothing is ever cut mid-mark.
-  */
-  .profile__certs {
-    --certs-gap: 2.6rem;
-
-    width: 100%;
-    margin: 1.9rem 0 0;
-  }
-
-  .profile__certs-rail {
-    display: flex;
-    justify-content: center;
-    gap: var(--certs-gap);
-  }
-
-  .profile__certs-set {
-    display: flex;
-    align-items: center;
-    gap: var(--certs-gap);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  /* Wide enough for one line: the copy would just be six marks too many. */
-  .profile__certs-set--clone {
-    display: none;
-  }
-
-  /* 30rem, not 29.2: it turns into a loop just before the row would wrap. */
-  @media (max-width: 30rem) {
-    .profile__certs {
-      overflow: hidden;
-      /* Ends faded into the page, so a mark leaves instead of being clipped. */
-      mask-image: linear-gradient(to right, transparent, black 12%, black 88%, transparent);
-    }
-
-    .profile__certs-rail {
-      width: max-content;
-      justify-content: flex-start;
-      animation: certsLoop 18s linear infinite;
-    }
-
-    .profile__certs-set--clone {
-      display: flex;
-    }
-  }
-
-  /*
-    The rail is two sets plus one gap, so -50% lands half a gap short of the
-    copy. The extra half gap is what makes the seam invisible.
-  */
-  @keyframes certsLoop {
-    to {
-      transform: translateX(calc(-50% - var(--certs-gap) / 2));
-    }
-  }
-
-  /* No loop when motion is reduced: the row scrolls by hand instead. */
-  @media (prefers-reduced-motion: reduce) {
-    .profile__certs {
-      overflow-x: auto;
-    }
-
-    .profile__certs-rail {
-      animation: none;
-    }
-
-    .profile__certs-set--clone {
-      display: none;
-    }
-  }
-
-  /* BrandMark consumes --brand-mark-size; colour rides currentColor. */
-  .profile__cert {
-    --brand-mark-size: 2.2rem;
-    display: flex;
-    color: rgba(255, 255, 255, 0.82);
-    transition:
-      color 200ms ease,
-      transform 200ms ease;
-  }
-
-  .profile__cert:hover {
-    color: #fff;
-    transform: translateY(-2px);
-  }
-
-  .profile__actions {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.7rem;
-    margin-top: 2.1rem;
-  }
-
-  .profile__divider {
-    position: relative;
-    z-index: 1;
-    margin-top: clamp(3.5rem, 9vh, 6rem);
-  }
-
-  .profile__awards {
-    position: relative;
-    z-index: 1;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 1.5rem 3.2rem;
-    margin: 0;
-    padding: clamp(2.5rem, 6vh, 4rem) 0 clamp(3rem, 8vh, 5rem);
-    list-style: none;
-  }
-
-  .award {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    color: rgba(255, 255, 255, 0.9);
-  }
-
-  .award__laurel {
-    width: 1.9rem;
-    height: 3.5rem;
-    flex: none;
-    color: rgba(255, 255, 255, 0.75);
-  }
-
-  .award__laurel--flip {
-    transform: scaleX(-1);
-  }
-
-  .award__body {
-    text-align: center;
-  }
-
-  .award__title {
-    margin: 0;
-    font-size: 0.9rem;
-    font-weight: 700;
-  }
-
-  .award__detail {
-    margin: 0.15rem 0 0;
-    font-size: 0.82rem;
-    color: rgb(var(--text-rgb) / 0.7);
-  }
-
-  .award__scope {
-    display: inline-block;
-    margin-top: 0.35rem;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.08);
-    padding: 0.12rem 0.5rem;
-    font-size: 0.58rem;
-    letter-spacing: 0.08em;
-    color: rgb(var(--text-rgb) / 0.62);
-  }
-
-  @media (max-width: 640px) {
-    .profile__awards {
-      gap: 1.6rem;
-    }
-
-    .award__laurel {
-      width: 1.5rem;
-      height: 2.8rem;
-    }
-  }
 </style>
