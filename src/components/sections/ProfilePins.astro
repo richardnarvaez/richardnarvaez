@@ -1,0 +1,269 @@
+---
+import ProfilePinMount from "../../features/darkpixl-lab/components/profile/ProfilePinMount"
+
+const pins = [
+  { design: "dreams", style: "travel", name: "Travel", image: "/images/profile/travel-pin.svg" },
+  { design: "guitar", style: "guitar", name: "Music", image: "/images/profile/guitar-pin.svg" },
+  { design: "buffalo", style: "nature", name: "Nature", image: "/images/profile/nature-pin.svg" },
+]
+---
+
+<ul class="pins" aria-label="Personal interests">
+  {pins.map(pin => (
+    <li class:list={["pin", `pin--${pin.style}`]}>
+      <button type="button" data-profile-pin={pin.design} aria-haspopup="dialog" aria-controls="profile-pin-dialog">
+        <img src={pin.image} alt="" width="92" height="92" loading="lazy" decoding="async" />
+        <span>{pin.name}</span>
+      </button>
+    </li>
+  ))}
+  <li class="pin pin--soon">
+    <svg viewBox="0 0 96 96" aria-hidden="true">
+      <path d="M48 15q3 0 6 2l22 13q6 4 6 10v21q0 6-6 10L54 84q-6 3-12 0L20 71q-6-4-6-10V40q0-6 6-10l22-13q3-2 6-2Z"/>
+    </svg>
+    <span>Coming soon</span>
+  </li>
+</ul>
+
+<dialog id="profile-pin-dialog" aria-labelledby="profile-pin-title">
+  <header class="viewer__header">
+    <h2 id="profile-pin-title"></h2>
+    <form method="dialog"><button type="submit" aria-label="Close" autofocus>×</button></form>
+  </header>
+  <div class="viewer__stage" data-view="loading">
+    {pins.map(pin => (
+      <img class="viewer__preview" data-pin-preview={pin.design} src={pin.image} alt="" draggable="false" hidden />
+    ))}
+    <div class="viewer__model"><ProfilePinMount client:only="react" /></div>
+    <span class="viewer__loading" aria-hidden="true">Loading…</span>
+  </div>
+  <p class="viewer__status" role="status"></p>
+  <button class="viewer__retry" type="button">Try again</button>
+</dialog>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('#profile-pin-dialog')!
+  const stage = dialog.querySelector<HTMLElement>('.viewer__stage')!
+  const model = dialog.querySelector<HTMLElement>('.viewer__model')!
+  const previews = Array.from(dialog.querySelectorAll<HTMLImageElement>('.viewer__preview'))
+  let preview = previews[0]!
+  const status = dialog.querySelector<HTMLElement>('.viewer__status')!
+  const retryButton = dialog.querySelector<HTMLButtonElement>('.viewer__retry')!
+  const title = dialog.querySelector<HTMLElement>('#profile-pin-title')!
+  type Selection = {
+    design: 'dreams' | 'guitar' | 'buffalo'
+    attempt: number
+    onReady: () => void
+    onUnavailable: () => void
+  }
+  let selection: Selection | null = null
+  const publishSelection = () => {
+    model.dispatchEvent(new CustomEvent('profile-pin:select', { detail: selection }))
+  }
+  model.addEventListener('profile-pin:ready', publishSelection)
+  let opening = 0
+  let retryTimer: number | undefined
+
+  const startViewer = (design: Selection['design'], retryAutomatically = true) => {
+    window.clearTimeout(retryTimer)
+    const attempt = ++opening
+    stage.dataset.view = 'loading'
+    status.textContent = 'Loading 3D model…'
+    const isCurrent = () => dialog.open && opening === attempt
+    selection = {
+      design,
+      attempt,
+      onUnavailable: () => {
+        if (!isCurrent() || stage.dataset.view !== 'loading') return
+        if (retryAutomatically) {
+          retryTimer = window.setTimeout(() => {
+            if (isCurrent()) startViewer(design, false)
+          }, 250)
+          return
+        }
+        stage.dataset.view = 'unavailable'
+        status.textContent = 'The 3D model couldn’t load.'
+      },
+      onReady: () => {
+        if (!isCurrent()) return
+        window.clearTimeout(retryTimer)
+        stage.dataset.view = 'model'
+        status.textContent = 'Drag to rotate · Scroll or pinch to zoom'
+      },
+    }
+    publishSelection()
+  }
+
+  retryButton.addEventListener('click', () => {
+    if (!selection || stage.dataset.view !== 'unavailable') return
+    dialog.querySelector<HTMLButtonElement>('button[autofocus]')?.focus()
+    startViewer(selection.design)
+  })
+
+  const clearViewer = () => {
+    window.clearTimeout(retryTimer)
+    opening++
+    selection = null
+    publishSelection()
+  }
+
+  dialog.addEventListener('close', () => {
+    if (!dialog.open) clearViewer()
+  })
+
+  dialog.addEventListener('click', event => {
+    if (event.target === dialog) dialog.close()
+  })
+
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-profile-pin]')) {
+    button.addEventListener('click', () => {
+      if (dialog.open) return
+      const design = button.dataset.profilePin as 'dreams' | 'guitar' | 'buffalo'
+      clearViewer()
+      title.textContent = button.querySelector('span')!.textContent
+      preview.hidden = true
+      preview = previews.find(image => image.dataset.pinPreview === design)!
+      preview.hidden = false
+      dialog.showModal()
+      startViewer(design)
+    })
+  }
+</script>
+
+<style>
+  .pins {
+    display: flex;
+    align-items: start;
+    justify-content: center;
+    gap: clamp(.25rem, 2vw, 1.4rem);
+    margin: clamp(1.5rem, 4vw, 2.5rem) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .pin {
+    --angle: 0deg;
+    position: relative;
+    --art-size: clamp(3.6rem, 16vw, 6rem);
+    --pin-rows: var(--art-size) 1.15rem;
+    width: var(--art-size);
+    display: grid;
+    place-items: center;
+  }
+  .pin button { display: grid; grid-template-rows: var(--pin-rows); row-gap: .4rem; place-items: center; width: 100%; padding: 0; border: 0; border-radius: 12px; cursor: pointer; }
+  .pin span { font-size: .72rem; line-height: 1; color: rgb(var(--text-rgb) / .82); white-space: nowrap; }
+  .pin button:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+  .pin img, .pin svg { display: block; width: 100%; height: var(--art-size); min-height: 0; object-fit: contain; }
+  .pin img {
+    filter: drop-shadow(1px 5px 3px #07060d99);
+    transform: rotate(var(--angle)) scale(var(--size, 1));
+    transition: transform 180ms ease;
+  }
+  .pin--travel { --angle: -11deg; --size: 1.13; }
+  .pin--guitar { --angle: 15deg; --size: .87; }
+  .pin--guitar img { filter: grayscale(1) drop-shadow(1px 5px 3px #07060d99); }
+  .pin--nature { --angle: -6deg; --size: .92; }
+  .pin--soon { grid-template-rows: var(--pin-rows); row-gap: .4rem; }
+  .pin--soon svg {
+    width: 80%;
+    fill: #0d0c16;
+    stroke: #888399;
+    stroke-width: 1.25;
+    stroke-opacity: .52;
+    stroke-dasharray: 2 4;
+    filter: drop-shadow(0 1px 0 #ffffff10);
+  }
+  .pin--soon span {
+    color: rgb(var(--text-rgb) / .64);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .pin:hover img, .pin button:focus-visible img {
+      transform: translateY(-3px) rotate(0deg) scale(calc(var(--size, 1) * 1.06));
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pin img { transition: none; }
+  }
+  #profile-pin-dialog {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    width: min(36rem, calc(100vw - 2rem));
+    max-height: calc(100dvh - 2rem);
+    border: 0;
+    padding: 0;
+    background: transparent;
+    color: #f6f5fa;
+  }
+  #profile-pin-dialog:focus { outline: none; }
+  #profile-pin-dialog::backdrop {
+    background: #0a0914a6;
+    backdrop-filter: blur(9px);
+  }
+  :global(html:has(#profile-pin-dialog[open])) { overflow: hidden; }
+  .viewer__header { display: flex; align-items: center; justify-content: flex-end; padding: .75rem 1.2rem; }
+  .viewer__header h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .viewer__header button { width: 2.25rem; height: 2.25rem; border-radius: 50%; border: 1px solid #ffffff30; font-size: 1.35rem; cursor: pointer; }
+  .viewer__stage { position: relative; height: min(58dvh, 27rem); }
+  .viewer__preview {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 68%;
+    height: 64%;
+    object-fit: contain;
+    filter: grayscale(1) blur(22px);
+    opacity: .62;
+    pointer-events: none;
+  }
+  .viewer__preview[hidden] { display: none; }
+  .viewer__model { position: absolute; inset: 0; touch-action: none; cursor: grab; opacity: 0; pointer-events: none; }
+  .viewer__model > :global(astro-island) { display: block; height: 100%; }
+  .viewer__stage[data-view="loading"] { cursor: progress; }
+  .viewer__stage[data-view="model"] .viewer__model { opacity: 1; pointer-events: auto; transition: opacity 240ms ease; }
+  .viewer__stage[data-view="model"] :is(.viewer__preview, .viewer__loading) { opacity: 0; transition: opacity 240ms ease; }
+  .viewer__loading { display: none; }
+  .viewer__stage:is([data-view="loading"], [data-view="model"]) .viewer__loading {
+    position: absolute;
+    inset: 50% auto auto 50%;
+    transform: translate(-50%, -50%);
+    display: inline-flex;
+    align-items: center;
+    gap: .55rem;
+    padding: .5rem .85rem;
+    border: 1px solid #ffffff26;
+    border-radius: 999px;
+    background: #141322e0;
+    box-shadow: 0 4px 18px #09081252;
+    color: #eeeaf6;
+    font-size: .8rem;
+    pointer-events: none;
+  }
+  .viewer__stage[data-view="model"] .viewer__loading {
+    visibility: hidden;
+    transition: opacity 240ms ease, visibility 0s 240ms;
+  }
+  .viewer__stage[data-view="loading"] + .viewer__status { opacity: 0; }
+  .viewer__loading::before {
+    content: "";
+    width: .85em;
+    height: .85em;
+    border: 1px solid #d4cfe150;
+    border-top-color: currentColor;
+    border-radius: 50%;
+    animation: viewer-spin .8s linear infinite;
+  }
+  @keyframes viewer-spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) {
+    .viewer__stage[data-view="model"] :is(.viewer__model, .viewer__preview, .viewer__loading) { transition: none; }
+    .viewer__loading::before { animation: none; }
+  }
+  .viewer__model:active { cursor: grabbing; }
+  .viewer__status { margin: 0; padding: .75rem 1rem 1rem; text-align: center; font-size: .8rem; color: #d4cfe1; }
+  .viewer__retry { display: none; }
+  .viewer__stage[data-view="unavailable"] ~ .viewer__retry {
+    display: block;
+    margin: 0 auto .75rem;
+    cursor: pointer;
+    text-decoration: underline;
+  }
+</style>
