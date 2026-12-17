@@ -1,8 +1,9 @@
 import packageJson from "../package.json"
 
 export const siteName = "Richard Vinueza"
+export const siteLocation = { city: "Vancouver", country: "Canada", countryCode: "CA" }
 export const siteDescription =
-  "Portfolio of Richard Vinueza - Product Engineer in Madrid. Software, sketches and passport."
+  `Portfolio of Richard Vinueza, Product Engineer in ${siteLocation.city}, ${siteLocation.country}. Software, sketches and passport.`
 export const siteUrl = "https://rbvn.vercel.app"
 
 export const socialLinks = {
