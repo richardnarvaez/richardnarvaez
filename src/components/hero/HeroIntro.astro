@@ -1,7 +1,7 @@
 ---
 import ArrowFigma from "../icons/ArrowFigma.astro"
 import GradualBlur from "../ui/GradualBlur.astro"
-import { siteName } from "../../site.config"
+import { siteLocation, siteName } from "../../site.config"
 
 // Words cycling inside the selection. They stack in one grid cell, so the box
 // always measures the widest and never resizes.
@@ -22,6 +22,8 @@ const words = ["thinking...", "building...", "drawing..."].map((word) => [...wor
   </div>
 
   <canvas class="hero__ascii" aria-hidden="true"></canvas>
+  <img src="/images/home/bg-header-lineas-mask.webp" data-portrait-mask alt="" hidden
+    loading="eager" fetchpriority="high" decoding="async" />
   {/*
     Progressive blur under the text: strongest at the left edge, gone by 45%,
     so photo and sketch read clean on the right.
@@ -45,7 +47,9 @@ const words = ["thinking...", "building...", "drawing..."].map((word) => [...wor
 
   {/* No rails or markers: the hero is full bleed; the frame starts at 01. */}
   <div class="bp-inner hero__inner">
-    <p class="hero__eyebrow label">Product Engineer</p>
+    <p class="hero__eyebrow label">
+      Product Engineer <span aria-hidden="true">|</span> {siteLocation.city}, {siteLocation.country}
+    </p>
 
     <h1 id="hero-title" class="hero__title">
       <span class="sr-only">{siteName} — Product Engineer · Creative Human</span>
@@ -93,7 +97,7 @@ const words = ["thinking...", "building...", "drawing..."].map((word) => [...wor
         <span class="hero__handle hero__handle--bl"></span>
         <span class="hero__handle hero__handle--br"></span>
       </button>
-      <button type="button" class="hero__cursor" aria-label="Play with the selection">
+      <button type="button" class="hero__cursor" aria-label="Tilt selection" aria-pressed="false">
           <ArrowFigma class="hero__cursor-arrow" />
           <span class="hero__cursor-label">{siteName}</span>
       </button>
@@ -103,21 +107,44 @@ const words = ["thinking...", "building...", "drawing..."].map((word) => [...wor
 
 <script is:inline>
   if ((!location.hash || location.hash === "#home") && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const holdMs = 2000
+    const moveMs = 760
     const root = document.documentElement
-    const cursor = document.querySelector(".hero__cursor")
+    const tools = document.querySelector(".hero__tools")
+    const cursor = tools.querySelector(".hero__cursor")
+    const selection = tools.querySelector(".hero__selection")
     const box = cursor.getBoundingClientRect()
-    cursor.style.setProperty("--from-x", (innerWidth - box.width) / 2 - box.left + "px")
-    cursor.style.setProperty("--from-y", (innerHeight - box.height) / 2 - box.top + "px")
-    root.classList.add("intro")
+    const frame = selection.getBoundingClientRect()
+    const centerX = (Math.min(box.left, frame.left) + Math.max(box.right, frame.right)) / 2
+    const centerY = (Math.min(box.top, frame.top) + Math.max(box.bottom, frame.bottom)) / 2
+    tools.style.setProperty("--from-x", innerWidth / 2 - centerX + "px")
+    tools.style.setProperty("--from-y", innerHeight / 2 - centerY + "px")
+    const hero = tools.closest(".hero")
+    hero.style.setProperty("--intro-hold", holdMs + "ms")
+    hero.style.setProperty("--intro-move", moveMs + "ms")
+    root.classList.add("intro", "intro-wait")
     const controller = new AbortController()
-    function finish() {
-      root.classList.remove("intro")
+    const reveal = setTimeout(() => root.classList.remove("intro-wait"), holdMs)
+    const end = setTimeout(finish, holdMs + moveMs)
+    function finish(event) {
+      // A touch may be a swipe. Let a completed tap interrupt the intro.
+      if (event?.type === "pointerdown" && (event.pointerType === "touch" || tools.contains(event.target))) return
+      clearTimeout(reveal)
+      clearTimeout(end)
+      root.classList.remove("intro", "intro-wait")
       controller.abort()
     }
-    for (const event of ["pointerdown", "keydown", "wheel", "touchstart"]) {
+    for (const event of ["pointerdown", "click"]) {
       addEventListener(event, finish, { signal: controller.signal, passive: true })
     }
-    setTimeout(finish, 1450)
+    const scrollKeys = new Set(["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "])
+    addEventListener("keydown", (event) => {
+      if (scrollKeys.has(event.key)) {
+        event.preventDefault()
+        return
+      }
+      finish()
+    }, { signal: controller.signal })
   }
 </script>
 
@@ -126,6 +153,7 @@ const words = ["thinking...", "building...", "drawing..."].map((word) => [...wor
   const hero = document.querySelector<HTMLElement>("#home")!
   initPortrait(hero)
   const cursor = hero.querySelector<HTMLButtonElement>(".hero__cursor")!
+  const tools = cursor.parentElement!
   const selection = hero.querySelector<HTMLButtonElement>(".hero__selection")!
   const words = [...selection.querySelectorAll<HTMLElement>(".hero__word")]
   const reduced = matchMedia("(prefers-reduced-motion: reduce)")
@@ -137,15 +165,9 @@ const words = ["thinking...", "building...", "drawing..."].map((word) => [...wor
   }
 
   cursor.addEventListener("click", () => {
-    swap()
-    if (!reduced.matches) {
-      selection.animate([
-        { transform: "none" },
-        { transform: "translate(14px, 5px) rotate(-8deg)", offset: 0.35 },
-        { transform: "translate(-2px, 0) rotate(2deg)", offset: 0.78 },
-        { transform: "none" },
-      ], { duration: 640, easing: "ease-in-out" })
-    }
+    const tilted = cursor.getAttribute("aria-pressed") !== "true"
+    cursor.setAttribute("aria-pressed", String(tilted))
+    tools.classList.toggle("is-tilted", tilted)
   })
 
   let origin: { x: number, y: number } | undefined
@@ -241,16 +263,15 @@ const words = ["thinking...", "building...", "drawing..."].map((word) => [...wor
     pointer-events: none;
   }
 
-  /* Fades the photo into the background, top and bottom, symmetrically. */
+
+  /* Tint the photo and blend its lower edge into the page. */
   .hero__bg::after {
     content: "";
     position: absolute;
     inset: 0;
     background: linear-gradient(
       180deg,
-      var(--page-accent-surface) 0%,
-      rgb(var(--surface-rgb) / 0.45) 22%,
-      rgb(var(--surface-rgb) / 0.35) 55%,
+      rgb(var(--surface-rgb) / 0.35) 0% 55%,
       var(--page-accent-surface) 100%
     );
   }
@@ -501,6 +522,10 @@ const words = ["thinking...", "building...", "drawing..."].map((word) => [...wor
     position: relative;
     width: fit-content;
     margin-top: 0.65rem;
+    transition: transform 440ms var(--ease-out);
+  }
+  .hero__tools.is-tilted {
+    transform: translate(12%, -10px) rotate(-10deg);
   }
   .hero__selection, .hero__cursor {
     font: inherit;
@@ -517,6 +542,9 @@ const words = ["thinking...", "building...", "drawing..."].map((word) => [...wor
     display: flex;
     user-select: none;
     transition: translate 480ms cubic-bezier(.2, 1.45, .35, 1);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero__selection { transition: none; }
   }
   .hero__selection.is-dragging {
     transition: none;
@@ -557,9 +585,14 @@ const words = ["thinking...", "building...", "drawing..."].map((word) => [...wor
     top: calc(100% - 1rem);
     display: flex;
     align-items: flex-start;
-    transition: transform 220ms ease;
+    transform-origin: top left;
+    transition: transform 220ms ease, rotate 440ms var(--ease-out), filter 240ms ease;
   }
-  .hero__cursor:hover { transform: translate(3px, 3px); }
+  .hero__tools.is-tilted .hero__cursor {
+    rotate: 10deg;
+    filter: grayscale(1);
+  }
+  .hero__tools:not(.is-tilted) .hero__cursor:hover { transform: translate(3px, 3px); }
   .hero__cursor :global(.hero__cursor-arrow) {
     width: 1.9rem;
     height: 1.9rem;
@@ -584,32 +617,65 @@ const words = ["thinking...", "building...", "drawing..."].map((word) => [...wor
   }
 
 
-  @keyframes appear {
-    from { opacity: 0; }
-  }
   @keyframes arrive {
-    from { opacity: 0; translate: var(--from-x) var(--from-y); }
-    25% { opacity: 1; translate: var(--from-x) var(--from-y); }
+    from { translate: var(--from-x) var(--from-y); }
     to { translate: 0 0; }
   }
+
+  @keyframes introThinking {
+    0%, 22%, 77%, 100% { opacity: 1; }
+    27%, 72% { opacity: 0; }
+  }
+
+  @keyframes introAlternateWord {
+    0%, 22%, 52%, 100% { opacity: 0; }
+    27%, 47% { opacity: 1; }
+  }
+
+  @keyframes introShowCharacters {
+    from, to { opacity: 1; }
+  }
+
+  @keyframes introRevealHeading {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
   @media (prefers-reduced-motion: no-preference) {
-    :global(.intro) .hero {
-      --rest: 440ms;
-      --rest-at: 940ms;
+    :global(html.intro) {
+      overflow: hidden;
+      overscroll-behavior: none;
+      touch-action: none;
     }
-    :global(.intro) .hero__cursor {
-      animation: arrive 760ms cubic-bezier(.32, .12, .23, 1) both;
+
+    :global(.intro) .hero__tools {
+      animation: arrive var(--intro-move) cubic-bezier(.32, .12, .23, 1) var(--intro-hold) both;
     }
-    :global(.intro) .hero__bg { animation: appear 500ms 320ms both; }
-    :global(.intro) .hero__title { animation: appear 400ms 560ms both; }
-    :global(.intro) .hero__selection { animation: appear 300ms 770ms both; }
-    :global(.intro) .hero__eyebrow, :global(.intro) .hero__ascii {
-      animation: appear 320ms 1050ms both;
+    :global(.intro) .hero__word:first-child {
+      animation: introThinking var(--intro-hold) both;
+    }
+    :global(.intro) .hero__word:nth-child(2),
+    :global(.intro) .hero__word:nth-child(3) {
+      animation: introAlternateWord var(--intro-hold) both;
+    }
+    :global(.intro) .hero__word:nth-child(3) {
+      animation-delay: calc(var(--intro-hold) * 0.25);
+    }
+    :global(.intro) .hero__char {
+      animation: introShowCharacters var(--intro-hold) both;
+    }
+    :global(.intro) :is(.hero__title, .hero__eyebrow) {
+      --heading-fade: 120ms;
+      animation: introRevealHeading var(--heading-fade) ease-out
+        calc(var(--intro-hold) + var(--intro-move) - var(--heading-fade)) both;
+    }
+    :global(.intro-wait) .hero :is(.hero__bg, .hero__ascii, .hero__fade, :global(.hero__blur)) {
+      visibility: hidden;
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .hero__char, .hero__cursor { transition: none; }
-    .hero__cursor:hover { transform: none; }
+    .hero__char, .hero__tools, .hero__cursor { transition: none; }
+    .hero__tools:not(.is-tilted) .hero__cursor:hover { transform: none; }
   }
   @media (max-width: 640px) {
     /* Centred text: a blur on the left alone would be lopsided. */

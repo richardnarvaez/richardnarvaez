@@ -5,10 +5,9 @@ export function initPortrait(hero: HTMLElement) {
   if (!context) return
   const ctx = context
   const photo = hero.querySelector("img")!
-  const mask = new Image()
-  mask.src = "/images/home/bg-header-lineas-mask.webp"
+  const mask = hero.querySelector<HTMLImageElement>("[data-portrait-mask]")!
   const reduced = matchMedia("(prefers-reduced-motion: reduce)")
-  const glyphs = "·:+*2=ER#"
+  const glyphs = "·:+*2=ERMILY#"
   const cells: { x: number, y: number, ink: number, seed: number }[] = []
   let bounds = { left: 0, top: 0, width: 0, height: 0 }
   let reveal = 0
@@ -49,7 +48,7 @@ export function initPortrait(hero: HTMLElement) {
     for (let i = 0; i < pixels.length / 4; i++) {
       const ink = pixels[i * 4 + 3] / 255
       const seed = Math.random()
-      if (ink < 0.025 && seed > 0.12) continue
+      if (ink < 0.025) continue
       const x = (i % grid.width + 0.5) * step
       const y = (Math.floor(i / grid.width) + 0.5) * step
       cells.push({ x, y, ink, seed })
@@ -81,19 +80,12 @@ export function initPortrait(hero: HTMLElement) {
     ink.addColorStop(0, "#fff4d8")
     ink.addColorStop(0.34, "#ffad75")
     ink.addColorStop(0.58, "#ff814a99")
-    ink.addColorStop(0.8, "#87caff00")
-    ctx.globalAlpha = 0.14 + reveal * 0.86
+    ink.addColorStop(0.8, "#ff814a00")
+    ctx.globalAlpha = 0.14 + reveal * 0.62
     ctx.fillStyle = ink
     ctx.fillRect(x - size, y - size, size * 2, size * 2)
     ctx.restore()
 
-    const glow = ctx.createRadialGradient(x, y, 0, x, y, size)
-    glow.addColorStop(0, "#ff9c5066")
-    glow.addColorStop(0.42, "#ff784027")
-    glow.addColorStop(0.72, "#72acff33")
-    glow.addColorStop(1, "#78aeff00")
-    ctx.fillStyle = glow
-    ctx.fillRect(x - size, y - size, size * 2, size * 2)
     for (const cell of cells) {
       const distance = Math.hypot(x - cell.x, y - cell.y) / size
       if (distance >= 1) continue
@@ -102,7 +94,7 @@ export function initPortrait(hero: HTMLElement) {
       ctx.globalAlpha = (1 - distance ** 2) ** 2 * (0.23 + density * 0.77) * (0.87 + pulse * 0.13)
       // Keep the animated characters concentrated at the edge as the line emerges.
       ctx.globalAlpha *= 1 - reveal * Math.max(0, 0.84 - distance * 1.5)
-      ctx.fillStyle = distance > 0.43 ? "#91cdff" : cell.seed < 0.4 ? "#ffab72" : "#fff5da"
+      ctx.fillStyle = cell.seed < 0.4 ? "#ffab72" : "#fff5da"
       const glyph = Math.floor(cell.seed * 63 + time * (1 + cell.seed * 2)) % glyphs.length
       ctx.fillText(density < 0.1 ? "·" : glyphs[glyph], cell.x, cell.y)
     }
@@ -132,7 +124,10 @@ export function initPortrait(hero: HTMLElement) {
     }
   }
 
-  mask.onload = () => {
+  void mask.decode().then(() => {
+    const box = hero.getBoundingClientRect()
+    visible = box.top < innerHeight && box.bottom > 0
+    sample()
     new ResizeObserver(sample).observe(hero)
     new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting
@@ -151,5 +146,7 @@ export function initPortrait(hero: HTMLElement) {
       refresh()
     })
     document.addEventListener("visibilitychange", refresh)
-  }
+  }, () => {
+    canvas.hidden = true
+  })
 }
