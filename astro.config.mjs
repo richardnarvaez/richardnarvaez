@@ -1,6 +1,7 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import mdx from '@astrojs/mdx';
+import react from '@astrojs/react';
 
 import tailwindcss from '@tailwindcss/vite';
 
@@ -10,7 +11,7 @@ import { diagramLayoutEditor } from './scripts/diagram-layout-plugin.mjs';
 export default defineConfig({
   site: 'https://rbvn.vercel.app',
   // Casos de estudio en MDX (src/content/work): texto + componentes propios.
-  integrations: [mdx()],
+  integrations: [react(), mdx()],
   vite: {
     // Tailwind v4's plugin types against another Vite version; the cast avoids
     // the false ts(2322) without turning off @ts-check.
