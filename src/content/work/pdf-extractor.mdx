@@ -1,0 +1,22 @@
+---
+name: "PDF Extractor"
+tagline: "Converts PDFs into editable layouts while preserving up to 98% of the original design."
+icon: ""
+tint: "#2a3444"
+role: "Product engineering"
+period: "Recent work"
+platform: "Web"
+order: 4
+---
+
+## From a page to a document
+
+The extractor combines AI with deterministic processing. AI helps interpret page content, while deterministic steps identify and preserve layout details such as headings, text blocks and columns. The result is an editable document that retains up to 98% of the PDF’s original design.
+
+## Ready for print on demand
+
+Once extracted, the content and layout can be edited for print-on-demand products. Users can adjust the design while keeping the original structure as a reliable starting point.
+
+## Scaling page processing
+
+Each page consumes a request to an AI provider. A large upload can translate into a burst of requests, and simultaneous uploads compound it. The [rate-limiting write-up](/lab/rate-limiter) documents that problem and compares ways to schedule work within the provider's limits.

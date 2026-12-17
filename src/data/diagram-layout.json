@@ -119,6 +119,10 @@
     "stack:Java": [
       -367,
       23
+    ],
+    "stack:JavaScript": [
+      -79,
+      25
     ]
   }
 }
