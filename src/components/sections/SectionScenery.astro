@@ -4,13 +4,11 @@
 // 
 // Pure CSS scroll-driven animation. Without support it falls back to a slow
 // time-based sway; with reduced-motion it holds the middle frame.
-import GradualBlur from "../ui/GradualBlur.astro"
-
 const landscape = "/images/home/fondo.webp"
 const wagon = "/images/home/vagones.webp"
 ---
 
-<section class="scenery" aria-hidden="true">
+<section id="photography" class="scenery" aria-hidden="true">
   <img
     class="scenery__landscape"
     src={landscape}
@@ -20,13 +18,6 @@ const wagon = "/images/home/vagones.webp"
     decoding="async"
     alt=""
   />
-
-  {/*
-    As in the hero, the sides blur towards the edge, but only the landscape: they
-    sit between the two layers, so the carriage stays sharp on top.
-  */}
-  <GradualBlur position="left" height="20%" strength={1.5} divCount={5} curve="bezier" exponential zIndex={0} />
-  <GradualBlur position="right" height="20%" strength={1.5} divCount={5} curve="bezier" exponential zIndex={0} />
 
   <img
     class="scenery__wagon"

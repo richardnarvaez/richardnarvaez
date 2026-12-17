@@ -24,7 +24,7 @@ const destinations = [
     inset: "M7 14Q10 12 12 14T17 14",
   },
   {
-    id: "gallery", label: "Gallery",
+    id: "photography", label: "Photography",
     path: "M8 3H16Q21 3 21 8V16Q21 21 16 21H8Q3 21 3 16V8Q3 3 8 3Z",
     inset: "M4 16L8 12Q9 11 10 12L14 16L16 14Q17 13 18 14L20 16M15.5 8.5h.2",
   },
@@ -89,11 +89,31 @@ const destinations = [
     z-index: 40;
   }
   .signature {
-    top: env(safe-area-inset-top);
-    padding: 1rem;
+    top: 0;
+    isolation: isolate;
+    padding: calc(1rem + env(safe-area-inset-top)) 1rem 1rem;
     color: white;
     font-size: .875rem;
     text-shadow: 0 1px 6px #121222;
+  }
+  .signature::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    pointer-events: none;
+    inset: 0 auto auto 50%;
+    width: 100vw;
+    height: calc(clamp(7.5rem, 19vh, 11rem) + env(safe-area-inset-top));
+    translate: -50% 0;
+    background: linear-gradient(
+      to bottom,
+      rgb(var(--surface-rgb) / .94) 0%,
+      rgb(var(--surface-rgb) / .8) 20%,
+      rgb(var(--surface-rgb) / .44) 46%,
+      rgb(var(--surface-rgb) / .13) 71%,
+      rgb(var(--surface-rgb) / .025) 88%,
+      rgb(var(--surface-rgb) / 0) 100%
+    );
   }
   .dock {
     bottom: 0;
@@ -106,6 +126,7 @@ const destinations = [
     position: relative;
     z-index: 2;
     display: flex;
+    gap: 5px;
     width: min(21rem, 94vw);
     margin: auto;
     padding: 4px;
@@ -154,9 +175,8 @@ const destinations = [
     border-radius: 6px;
   }
   @media (prefers-reduced-motion: no-preference) {
-    :global(.intro) .signature, :global(.intro) .dock {
-      animation: showNav 300ms 1050ms backwards;
+    :global(.intro-wait) :is(.signature, .dock) {
+      visibility: hidden;
     }
-    @keyframes showNav { from { opacity: 0; } }
   }
 </style>
