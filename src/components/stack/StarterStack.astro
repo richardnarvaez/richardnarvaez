@@ -1,0 +1,664 @@
+---
+import StackLogo from "./StackLogo.astro"
+import { stackStages, stackTools, stackNodes, stackConnections, stackHosting, stackHostingNotes } from "../../data/starter-stack"
+
+// Each instance also works inside the home page's Lab drawer.
+const popoverId = `stack-tool-${crypto.randomUUID()}`
+const arrowId = `${popoverId}-arrow`
+---
+
+<div class="stack" data-starter-stack data-stage="0">
+  <div class="stack-intro">
+    <span class="stack-kicker"><span class="stack-dot"></span> A solo developer’s blueprint</span>
+    <span class="stack-readtime">90-second overview · explore the details</span>
+  </div>
+
+  <div class="stage-switch" role="group" aria-label="Explore the growth stages" data-stage-controls hidden>
+    {stackStages.map((stage, index) => (
+      <button class="stage-button" type="button" data-stage-button={index} aria-pressed={index === 0 ? "true" : "false"}>
+        <span class="stage-number">0{index + 1}</span>
+        <span><strong>{stage.label}</strong><small>{stage.verb}</small></span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
+      </button>
+    ))}
+  </div>
+
+  <div class="hosting-strip" aria-label="Hosting and cloud providers by stage">
+    <span class="stack-kicker">Hosting / cloud</span>
+    <div class="hosting-providers">
+      {stackHosting.map((provider) => (
+        <span class="hosting-provider" data-hosting-provider={provider.id} data-min-stage={provider.stage} hidden={provider.stage > 0}>
+          <StackLogo id={provider.logo} size={20} /><span><strong>{provider.name}</strong><small>{provider.role}</small></span>
+          {provider.stage > 0 && <em>if needed</em>}
+        </span>
+      ))}
+    </div>
+    <p class="hosting-note">{stackHostingNotes.map((note, index) => <span data-stage-panel={index} hidden={index !== 0}>{note}</span>)}</p>
+  </div>
+
+  <section class="architecture" aria-label="Interactive stack architecture">
+    <div class="architecture-map">
+      <div class="map-heading">
+        <h2 class="stack-kicker">01 / How the pieces connect</h2>
+        <span class="architecture-change" data-architecture-change>Core services · connected from day one</span>
+      </div>
+      <div class="graph-legend">
+        <span><i class="legend-product"></i>Product flow</span><span><i class="legend-identity"></i>Identity</span><span><i class="legend-observe"></i>Observability</span>
+        <small>Click a service to follow its connections.</small>
+      </div>
+      <div class="graph" data-architecture-graph aria-label="Clerk connects to Next.js and Convex. The browser uploads directly to storage with a URL authorised by the backend. Convex stores file references and triggers Resend. Sentry receives error reports. Growth adds a CDN, background processing and analytics.">
+        <svg class="graph-wires" data-graph-wires fill="none" aria-hidden="true">
+          <defs><marker id={arrowId} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M1 1l7 4-7 4" fill="none" stroke="context-stroke" stroke-width="1.5" /></marker></defs>
+          {stackConnections.map((edge) => (
+            <g class={`graph-connection graph-connection--${edge.kind}`} data-edge={edge.id} data-from={edge.from} data-to={edge.to} data-min-stage={edge.stage}>
+              <path class="wire" marker-end={`url(#${arrowId})`} />
+              <g class="connection-label"><rect rx="3" height="17" y="-12" /><text text-anchor="middle">{edge.label}</text></g>
+            </g>
+          ))}
+        </svg>
+        {stackNodes.map((node) => (
+          <div class:list={["service-node", `service-node--${node.id}`, { "service-node--choices": node.tools.length > 1 }]} data-architecture-node={node.id} data-min-stage={node.stage} hidden={node.stage > 0} style={`grid-area: ${node.id}`}>
+            <div class="service-category"><span>{node.area}</span>{node.stage > 0 && <span class="service-conditional">if needed</span>}</div>
+            {node.tools.map((id, index) => {
+              const tool = stackTools.find((item) => item.id === id)!
+              return <button class="service-tool" type="button" data-tool={id} data-min-stage={tool.minStage} hidden={tool.minStage > 0} aria-expanded="false" aria-controls={popoverId} style={`--tool-color: ${tool.color}`}>
+                <StackLogo id={tool.logo} size={24} />
+                <span><strong>{tool.name}</strong>{"address" in node && <span class="service-address">{node.address}</span>}<small>{"caption" in node ? node.caption : tool.role}</small></span>
+                {node.tools.length > 1 && index > 0 && <span class="service-alternative">{id === "railway" ? "container" : id === "postgres" ? "SQL path" : "or"}</span>}
+              </button>
+            })}
+            {"note" in node && <p class="service-note" data-min-stage={node.id === "data" || node.id === "compute" ? 1 : 0} hidden={node.id !== "files"}>{node.note}</p>}
+          </div>
+        ))}
+      </div>
+      <p class="architecture-note">File bytes: browser → R2/S3 directly. Convex signs access and stores keys. Growth: storage → CDN → browser for public content. Addresses are examples.</p>
+
+      <div class="flow-controls">
+        <button type="button" class="flow-button" data-play hidden>
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="m5 3 8 5-8 5z" /></svg>
+          <span data-play-label>Follow a request</span>
+        </button>
+        <button type="button" class="flow-button" data-upload-play hidden><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 11V2m-3 3 3-3 3 3M3 10v4h10v-4" /></svg><span data-upload-label>Follow an upload</span></button>
+        <p class="flow-status" data-flow-status role="status">Sign in → authorised data → files or mail. Errors → Sentry.</p>
+      </div>
+      <div class="setup-order"><span class="stack-kicker">Wire it</span><span><b>1</b> Domains & hosting</span><span><b>2</b> Clerk → Convex JWT</span><span><b>3</b> R2 CORS & Resend domain</span><span><b>4</b> Sentry + a test request</span></div>
+    </div>
+
+    <aside class="stage-info" aria-label="When and why to scale">
+      {stackStages.map((stage, index) => (
+        <div data-stage-panel={index} hidden={index !== 0}>
+          <p class="stage-eyebrow">Stage 0{index + 1} <span>{stage.verb}</span></p>
+          <h3>{stage.title}</h3>
+          <p class="stage-description">{stage.description}</p>
+          <div class="stage-signal"><span class="stack-kicker">The signal</span><p>{stage.signal}</p></div>
+          <div class="stage-measures"><span class="stack-kicker">Watch</span><ul>{stage.measures.map((metric) => <li><span></span>{metric}</li>)}</ul></div>
+          <p class="stage-next">{stage.next}</p>
+        </div>
+      ))}
+    </aside>
+
+  </section>
+
+  <aside class="tool-popover" id={popoverId} popover="auto" role="dialog" aria-modal="false" data-tool-popover aria-labelledby={`${popoverId}-title`}>
+    <div class="tool-popover-heading"><span class="stack-kicker">Tool & decision</span><button type="button" data-close-tool aria-label="Close tool details">×</button></div>
+    <h3 id={`${popoverId}-title`} data-tool-name></h3>
+    <p data-tool-description></p>
+    <div class="tool-tradeoff"><span class="stack-kicker">Keep in mind</span><p data-tool-tradeoff></p></div>
+    <a data-tool-docs target="_blank" rel="noreferrer">Read the docs <span aria-hidden="true">↗</span></a>
+  </aside>
+
+  <section class="decisions" aria-labelledby="stack-decisions-title">
+    <div class="decisions-heading"><h2 id="stack-decisions-title" class="stack-kicker">02 / Three rules that keep it strong</h2><span>Simple first. Measured next.</span></div>
+    <div class="decision-grid">
+      <article class="decision-card">
+        <div class="decision-top"><span class="decision-number">01</span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="m13 2-9 12h7l-1 8 10-13h-7z" /></svg></div>
+        <h3>Cache the right thing.</h3>
+        <div class="micro-flow"><span>CDN</span><i>+</i><span>Convex</span><i>+</i><span class="optional-pill">Redis*</span></div>
+        <p>Public assets at the edge. Reactive queries in Convex. A shared Redis cache only after measuring the need.</p>
+        <details><summary>Where each cache belongs</summary><div class="detail-body"><p>These are separate layers, not one request chain. Use indexed, paginated Convex queries. Public R2 assets need a custom domain and cache rules. Private data stays behind authorisation.</p><p>* Redis is optional for costly repeated external results or shared counters. Define keys, expiry and invalidation before adding it.</p><a href="https://developers.cloudflare.com/cache/interaction-cloudflare-products/r2/" target="_blank" rel="noreferrer">R2 cache docs ↗</a></div></details>
+      </article>
+      <article class="decision-card">
+        <div class="decision-top"><span class="decision-number">02</span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 19h18M5 15l4-5 4 3 6-9" /><circle cx="19" cy="4" r="2" /></svg></div>
+        <h3>See users. See failures.</h3>
+        <div class="micro-flow"><span>Sentry</span><i>+</i><span class="optional-pill">PostHog</span></div>
+        <p>Sentry explains what broke. PostHog explains where users drop off. Watch p95 latency, retention and cost per useful action.</p>
+        <details><summary>What to measure</summary><div class="detail-body"><p>Measure concurrent activity, query reads and bytes, queue age, provider quotas and spend. Load-test representative flows before raising capacity.</p><p>When tracing across services becomes difficult, add OpenTelemetry and a compatible backend such as Better Stack or Datadog. Use consent and filter personal data.</p><a href="https://posthog.com/docs/product-analytics" target="_blank" rel="noreferrer">Product analytics docs ↗</a></div></details>
+      </article>
+      <article class="decision-card">
+        <div class="decision-top"><span class="decision-number">03</span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="m12 3 8 3v6c0 4-4 7-8 9-4-2-8-5-8-9V6z" /><path d="m8 12 3 3 5-6" /></svg></div>
+        <h3>Make failure recoverable.</h3>
+        <div class="micro-flow"><span>Queue</span><i>→</i><span>Retry</span><i>→</i><span>DLQ</span></div>
+        <p>Jobs need IDs, bounded retries and a dead-letter queue. Limit work per user and respect the provider’s actual capacity.</p>
+        <details><summary>The production baseline</summary><div class="detail-body"><p>Verify webhook signatures. Check tenant ownership and entitlements on the server. Keep secrets server-side and signed file URLs short-lived.</p><p>Configure backups, rehearse restores, alert on failures and set spending budgets. A queue buffers demand; it does not create capacity.</p><a href="https://developers.cloudflare.com/queues/configuration/dead-letter-queues/" target="_blank" rel="noreferrer">Dead-letter queue docs ↗</a></div></details>
+      </article>
+    </div>
+  </section>
+
+  <details class="payments">
+    <summary><span><span class="stack-kicker">03 / Getting paid</span><strong>Subscriptions or one-time purchases?</strong></span><span class="payments-preview">RevenueCat · Lemon Squeezy <span aria-hidden="true">+</span></span></summary>
+    <div class="payment-grid">
+      <div><span class="payment-logo"><StackLogo id="revenuecat" size={26} /><strong>RevenueCat</strong></span><p>Recurring subscriptions and shared entitlements across web and mobile.</p><a href="https://www.revenuecat.com/docs/web/web-billing/overview" target="_blank" rel="noreferrer">Subscription docs ↗</a></div>
+      <div><span class="payment-logo"><StackLogo id="lemonsqueezy" size={26} /><strong>Lemon Squeezy</strong></span><p>One-time web purchases. A verified webhook unlocks the purchased content in Convex.</p><a href="https://docs.lemonsqueezy.com/help/webhooks" target="_blank" rel="noreferrer">Webhook docs ↗</a></div>
+      <p class="payment-note">Payment provider → verified, deduplicated event → Convex entitlement → server-checked access. Never trust a client-side “paid” flag.</p>
+    </div>
+  </details>
+
+  <footer class="stack-footer"><p><span class="stack-dot"></span> Add infrastructure when there is a constraint you can name.</p><span>Fewer moving parts. Clear escape paths.</span></footer>
+  <noscript><p class="no-script">This is the MVP view with Next.js as the frontend. Growth can add Astro, Railway, Queues, Workers and PostHog. Scale can add AWS, GCP or cross-service tracing when needed. The expandable notes above work without JavaScript.</p></noscript>
+</div>
+
+<script>
+  import { stackTools, stackConnections } from "../../data/starter-stack"
+
+  document.querySelectorAll<HTMLElement>("[data-starter-stack]").forEach((root) => {
+    const controls = root.querySelector<HTMLElement>("[data-stage-controls]")!
+    const play = root.querySelector<HTMLButtonElement>("[data-play]")!
+    const playLabel = root.querySelector<HTMLElement>("[data-play-label]")!
+    const uploadPlay = root.querySelector<HTMLButtonElement>("[data-upload-play]")!
+    const uploadLabel = root.querySelector<HTMLElement>("[data-upload-label]")!
+    const status = root.querySelector<HTMLElement>("[data-flow-status]")!
+    const popover = root.querySelector<HTMLElement>("[data-tool-popover]")!
+    const graph = root.querySelector<HTMLElement>("[data-architecture-graph]")!
+    const wires = root.querySelector<SVGSVGElement>("[data-graph-wires]")!
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)")
+    let stage = 0
+    let timer: ReturnType<typeof setTimeout> | undefined
+    let playing = false
+    let walkthrough: "stage" | "upload" = "stage"
+    let toolTrigger: HTMLButtonElement | undefined
+
+    controls.hidden = false
+    play.hidden = false
+    uploadPlay.hidden = false
+
+    // Draw from the actual cards, so stage changes and narrow drawers keep the arrows attached.
+    const drawConnections = () => {
+      const bounds = graph.getBoundingClientRect()
+      if (!bounds.width) return
+      wires.setAttribute("viewBox", `0 0 ${bounds.width} ${bounds.height}`)
+      type Box = { left: number; top: number; right: number; bottom: number; width: number; height: number }
+      type Point = [number, number]
+      const boxes = new Map<string, Box>()
+      graph.querySelectorAll<HTMLElement>("[data-architecture-node]").forEach((node) => {
+        if (node.hidden) return
+        const box = node.getBoundingClientRect()
+        boxes.set(node.dataset.architectureNode!, { left: box.left - bounds.left, top: box.top - bounds.top, right: box.right - bounds.left, bottom: box.bottom - bounds.top, width: box.width, height: box.height })
+      })
+      const port = (box: Box, side: "top" | "bottom" | "left" | "right", fraction = 0.5): Point => {
+        if (side === "top" || side === "bottom") return [box.left + box.width * fraction, side === "top" ? box.top : box.bottom]
+        return [side === "left" ? box.left : box.right, box.top + Math.min(70, box.height / 2)]
+      }
+      const rowBottom = (box: Box) => Math.max(...Array.from(boxes.values()).filter((item) => Math.abs(item.top - box.top) < 10).map((item) => item.bottom))
+      const upperBottom = Math.max(...["astro", "clerk", "sentry"].map((id) => boxes.get(id)?.bottom ?? 0))
+      const nextBox = boxes.get("next")!
+      const desktop = Math.abs(boxes.get("resend")!.top - boxes.get("data")!.top) < 10
+      const mobile = Math.abs(boxes.get("sentry")!.top - nextBox.top) < 10
+      for (const edge of stackConnections) {
+        const group = wires.querySelector<SVGGElement>(`[data-edge="${edge.id}"]`)!
+        const a = boxes.get(edge.from), b = boxes.get(edge.to)
+        const visible = edge.stage <= stage && a && b
+        group.toggleAttribute("hidden", !visible)
+        if (!a || !b || !visible) continue
+        let points: Point[]
+        let label: Point
+        const sameRow = Math.abs(a.top - b.top) < 10
+        const sameColumn = Math.abs(a.left - b.left) < 10
+        if (edge.id === "upload" && !mobile) {
+          const start = port(a, "top", 0.92), end = port(b, "top", 0.55)
+          const y = a.top - 17
+          points = [start, [start[0], y], [end[0], y], end]
+          label = [(start[0] + end[0]) / 2, y - 7]
+        } else if (edge.id === "grant") {
+          const start = port(a, mobile ? "top" : "left", 0.25), end = port(b, mobile ? "bottom" : "right", 0.25)
+          if (!mobile) { start[1] += 22; end[1] += 22 }
+          points = [start, end]
+          label = [(start[0] + end[0]) / 2, (start[1] + end[1]) / 2 + (mobile ? 3 : 13)]
+        } else if (edge.id === "delivery" && mobile) {
+          const start = port(a, "left"), end = port(b, "left")
+          points = [start, [5, start[1]], [5, end[1]], end]
+          label = [start[0] + 44, start[1] - 14]
+        } else if (edge.id === "email" && mobile) {
+          const start = port(a, "bottom", 0.72), end = port(b, "right")
+          const y = rowBottom(a) + 20, x = bounds.width - 7
+          points = [start, [start[0], y], [x, y], [x, end[1]], end]
+          label = [x - 40, end[1] + 23]
+        } else if (edge.id === "email" && !desktop) {
+          const start = port(a, "right"), end = port(b, "left")
+          start[1] += 22; end[1] += 22
+          const x = (a.right + b.left) / 2 + 12
+          points = [start, [x, start[1]], [x, end[1]], end]
+          label = [x, b.top - 17]
+        } else if (edge.id === "enqueue" && mobile && stage > 0) {
+          const start = port(a, "left"), end = port(b, "left")
+          points = [start, [10, start[1]], [10, end[1]], end]
+          label = [end[0] + 42, end[1] - 16]
+        } else if ((edge.id === "app-errors" || edge.id === "backend-errors") && !mobile) {
+          const start = port(a, "top", edge.id === "app-errors" ? 0.18 : 0.8)
+          const end = port(b, "bottom", edge.id === "app-errors" ? 0.72 : 0.35)
+          const y = (upperBottom + nextBox.top) / 2 + (edge.id === "app-errors" ? 12 : -4)
+          points = [start, [start[0], y], [end[0], y], end]
+          label = [(start[0] + end[0]) / 2, y - 7]
+        } else if (edge.id === "complete" && !desktop) {
+          const start = port(a, "left"), end = port(b, "left")
+          const x = a.left - (mobile ? 9 : 18)
+          points = [start, [x, start[1]], [x, end[1]], end]
+          label = [end[0] + 45, end[1] + 22]
+        } else if (edge.id === "output" && mobile) {
+          const start = port(a, "bottom", 0.72), end = port(b, "right")
+          const y = rowBottom(a) + 15, x = bounds.width - 12
+          points = [start, [start[0], y], [x, y], [x, end[1]], end]
+          label = [x - 40, end[1] + 22]
+        } else if (edge.id === "output" && !desktop) {
+          const start = port(a, "right"), end = port(b, "bottom", 0.7)
+          const x = a.right + 18
+          const y = rowBottom(b) + 23
+          points = [start, [x, start[1]], [x, y], [end[0], y], end]
+          label = [end[0], y - 7]
+        } else if (edge.id === "compute-errors") {
+          const start = port(a, "bottom", 0.8), end = port(b, "right")
+          const y = (mobile ? rowBottom(a) : Math.max(...Array.from(boxes.values()).map((box) => box.bottom))) + 25
+          const x = bounds.width - 6
+          points = [start, [start[0], y], [x, y], [x, end[1]], end]
+          label = [x - 40, end[1] + 25]
+        } else if (edge.id === "analytics" && mobile) {
+          const start = port(a, "left"), end = port(b, "bottom")
+          const y = rowBottom(b) + 23
+          points = [start, [13, start[1]], [13, y], [end[0], y], end]
+          label = [end[0], y - 7]
+        } else if (edge.id === "app-traces" && desktop) {
+          const start = port(a, "left"), end = port(b, "bottom", 0.3)
+          const y = rowBottom(b) + 32
+          points = [start, [7, start[1]], [7, y], [end[0], y], end]
+          label = [end[0], y - 7]
+        } else if (edge.id === "app-traces") {
+          const start = port(a, "left"), end = port(b, "left")
+          const x = 7
+          points = [start, [x, start[1]], [x, end[1]], end]
+          label = [end[0] + 48, end[1] - 14]
+        } else if (mobile && edge.id === "identity") {
+          const start = port(a, "left"), end = port(b, "right")
+          const x = (start[0] + end[0]) / 2 + 6
+          points = [start, [x, start[1]], [x, end[1]], end]
+          label = [x, b.top - 16]
+        } else if (edge.id === "email" && desktop) {
+          const start = port(a, "bottom", 0.72), end = port(b, "bottom")
+          const y = Math.max(a.bottom, boxes.get("files")!.bottom, b.bottom) + 27
+          points = [start, [start[0], y], [end[0], y], end]
+          label = [(start[0] + end[0]) / 2, y - 7]
+        } else if (sameRow) {
+          const forwards = a.left < b.left
+          const start = port(a, forwards ? "right" : "left"), end = port(b, forwards ? "left" : "right")
+          const x = (start[0] + end[0]) / 2
+          points = [start, [x, start[1]], [x, end[1]], end]
+          label = [x, (start[1] + end[1]) / 2 - 12]
+        } else if (sameColumn) {
+          const down = a.top < b.top
+          const start = port(a, down ? "bottom" : "top", edge.id === "output" ? 0.7 : 0.5)
+          const end = port(b, down ? "top" : "bottom", edge.id === "output" ? 0.7 : 0.5)
+          points = [start, end]
+          label = [start[0], (start[1] + end[1]) / 2 + 3]
+        } else {
+          const down = a.top < b.top
+          const start = port(a, down ? "bottom" : "top", edge.id === "session" ? 0.22 : 0.72)
+          const end = port(b, down ? "top" : "bottom", edge.id === "session" ? 0.72 : 0.72)
+          const y = (down ? rowBottom(a) + b.top : rowBottom(b) + a.top) / 2 + (edge.id === "session" ? -12 : 7)
+          points = [start, [start[0], y], [end[0], y], end]
+          label = [(start[0] + end[0]) / 2, y - 7]
+        }
+        group.querySelector("path")!.setAttribute("d", points.map(([x, y], index) => `${index === 0 ? "M" : "L"}${x.toFixed(1)} ${y.toFixed(1)}`).join(" "))
+        if (edge.id === "identity" && !mobile) label[0] -= 34
+        const labelGroup = group.querySelector<SVGGElement>(".connection-label")!
+        labelGroup.setAttribute("transform", `translate(${Math.max(45, Math.min(label[0], bounds.width - 45))},${label[1]})`)
+        const width = edge.label.length * 5.1 + 10
+        const rect = labelGroup.querySelector("rect")!
+        rect.setAttribute("x", String(-width / 2))
+        rect.setAttribute("width", String(width))
+      }
+    }
+    let drawing: number | undefined
+    const scheduleDraw = () => {
+      if (drawing !== undefined) cancelAnimationFrame(drawing)
+      drawing = requestAnimationFrame(() => { drawing = undefined; drawConnections() })
+    }
+    new ResizeObserver(scheduleDraw).observe(graph)
+    document.fonts.ready.then(scheduleDraw)
+    scheduleDraw()
+
+    const selectConnections = (nodeId?: string) => {
+      graph.classList.toggle("has-selection", Boolean(nodeId))
+      wires.querySelectorAll<SVGGElement>("[data-edge]").forEach((edge) => edge.classList.toggle("is-related", edge.dataset.from === nodeId || edge.dataset.to === nodeId))
+    }
+
+    const clearHighlights = () => {
+      root.querySelectorAll(".is-running").forEach((item) => item.classList.remove("is-running"))
+    }
+    const stop = () => {
+      if (timer !== undefined) clearTimeout(timer)
+      timer = undefined
+      playing = false
+      clearHighlights()
+      playLabel.textContent = stage === 0 ? "Follow a request" : stage === 1 ? "Follow a background job" : "Follow a long job"
+      uploadLabel.textContent = "Follow an upload"
+    }
+
+    const closeTool = () => {
+      if (popover.matches(":popover-open")) popover.hidePopover()
+    }
+    root.querySelector<HTMLButtonElement>("[data-close-tool]")!.addEventListener("click", () => { closeTool(); toolTrigger?.focus() })
+    popover.addEventListener("toggle", () => {
+      if (!popover.matches(":popover-open")) {
+        root.querySelectorAll("[data-tool]").forEach((item) => item.setAttribute("aria-expanded", "false"))
+        selectConnections()
+      }
+    })
+    popover.addEventListener("beforetoggle", (event) => {
+      if ((event as ToggleEvent).newState === "closed" && popover.contains(document.activeElement)) toolTrigger?.focus({ preventScroll: true })
+    })
+
+    root.querySelectorAll<HTMLButtonElement>("[data-stage-button]").forEach((button) => {
+      button.addEventListener("click", () => {
+        stop()
+        closeTool()
+        stage = Number(button.dataset.stageButton)
+        root.dataset.stage = String(stage)
+        root.querySelectorAll<HTMLButtonElement>("[data-stage-button]").forEach((item) => item.setAttribute("aria-pressed", String(item === button)))
+        root.querySelectorAll<HTMLElement>("[data-stage-panel]").forEach((panel) => { panel.hidden = Number(panel.dataset.stagePanel) !== stage })
+        root.querySelectorAll<HTMLElement>("[data-min-stage]").forEach((item) => item.toggleAttribute("hidden", Number(item.dataset.minStage) > stage))
+        root.querySelector<HTMLElement>("[data-architecture-change]")!.textContent = stage === 0 ? "Core services · connected from day one" : stage === 1 ? "+ async jobs, analytics & alternatives" : "+ containers, traces & backend reporting"
+        status.textContent = stage === 0 ? "Sign in → authorised data → files or mail. Errors → Sentry." : stage === 1 ? "Same map. Jobs move off the request; alternatives stay in their block." : "Same map. Add a container runtime or cross-service tracing at a measured limit."
+        playLabel.textContent = stage === 0 ? "Follow a request" : stage === 1 ? "Follow a background job" : "Follow a long job"
+        selectConnections()
+        scheduleDraw()
+      })
+    })
+
+    root.querySelectorAll<HTMLButtonElement>("[data-tool]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const tool = stackTools.find((item) => item.id === button.dataset.tool)
+        if (!tool) return
+        if (popover.matches(":popover-open") && button.getAttribute("aria-expanded") === "true") { closeTool(); return }
+        toolTrigger = button
+        selectConnections(button.closest<HTMLElement>("[data-architecture-node]")?.dataset.architectureNode)
+        root.querySelector<HTMLElement>("[data-tool-name]")!.textContent = tool.name
+        root.querySelector<HTMLElement>("[data-tool-description]")!.textContent = tool.detail
+        root.querySelector<HTMLElement>("[data-tool-tradeoff]")!.textContent = tool.tradeoff
+        root.querySelector<HTMLAnchorElement>("[data-tool-docs]")!.href = tool.href
+        popover.style.visibility = "hidden"
+        if (!popover.matches(":popover-open")) popover.showPopover()
+        root.querySelectorAll<HTMLButtonElement>("[data-tool]").forEach((item) => item.setAttribute("aria-expanded", String(item === button)))
+        const anchor = button.getBoundingClientRect()
+        const box = popover.getBoundingClientRect()
+        let left = anchor.right + 12
+        if (left + box.width > window.innerWidth - 12) left = anchor.left - box.width - 12
+        left = Math.max(12, Math.min(left, window.innerWidth - box.width - 12))
+        const top = Math.max(12, Math.min(anchor.top, window.innerHeight - box.height - 12))
+        popover.style.left = `${left}px`
+        popover.style.top = `${top}px`
+        popover.style.visibility = "visible"
+        popover.querySelector<HTMLButtonElement>("[data-close-tool]")!.focus({ preventScroll: true })
+      })
+    })
+
+    const startWalkthrough = (mode: "stage" | "upload") => {
+      closeTool()
+      if (playing && walkthrough === mode) { stop(); status.textContent = "Walkthrough stopped."; return }
+      stop()
+      walkthrough = mode
+      playing = true
+      if (mode === "stage") playLabel.textContent = "Stop walkthrough"
+      else uploadLabel.textContent = "Stop upload"
+      const read = [
+        { nodes: ["next"], edge: "", text: "1 / 5 · The user opens the Next.js app. Public pages can live in the same frontend." },
+        { nodes: ["clerk", "next"], edge: "session", text: "2 / 5 · Clerk signs the user in and provides a session." },
+        { nodes: ["clerk", "convex"], edge: "identity", text: "3 / 5 · Convex validates the Clerk JWT; the function checks ownership and access." },
+        { nodes: ["convex", "next"], edge: "read", text: "4 / 5 · Next.js receives authorised data and subscribes to live updates." },
+        { nodes: ["convex", "resend"], edge: "email", text: "5 / 5 · A backend action sends an email through Resend. Sentry watches the app for failures." },
+      ]
+      const job = [
+        { nodes: ["next", "r2"], edge: "", text: "1 / 6 · The browser uploads directly to R2 with an authorised signed URL." },
+        { nodes: ["convex"], edge: "read", text: "2 / 6 · Convex records the file key and creates a pending job." },
+        { nodes: ["queues"], edge: "enqueue", text: "3 / 6 · A producer Worker authenticates the backend request and enqueues the job." },
+        { nodes: ["workers"], edge: "consume", text: "4 / 6 · A consumer Worker deduplicates the job and processes it within provider limits." },
+        { nodes: ["r2"], edge: "output", text: "5 / 6 · The Worker saves the generated file to R2." },
+        { nodes: ["workers", "convex", "next"], edge: "complete", text: "6 / 6 · The Worker updates Convex. The subscribed UI receives the completed state." },
+      ]
+      const longJob = [
+        ...job.slice(0, 3),
+        { nodes: ["railway", "queues"], edge: "consume", text: "4 / 6 · Railway pulls a container job from a dedicated HTTP-pull queue. Workers keep their own queue." },
+        { nodes: ["railway", "r2"], edge: "output", text: "5 / 6 · The container runs the heavy workload and saves the result to R2." },
+        { nodes: ["railway", "convex", "next"], edge: "complete", text: "6 / 6 · Railway updates Convex. The subscribed app receives the completed state." },
+      ]
+      const uploadSteps = [
+        { nodes: ["next", "convex"], edge: "read", text: "The browser asks the backend for upload permission." },
+        { nodes: ["convex", "r2"], edge: "storage", text: "Convex checks ownership and signs a short-lived storage URL. No file bytes are sent." },
+        { nodes: ["convex", "next"], edge: "grant", text: "The backend returns the presigned URL to the browser." },
+        { nodes: ["next", "r2"], edge: "upload", text: "The browser sends the file directly to R2 with a signed PUT. It bypasses both Next.js server routes and Convex." },
+        { nodes: ["next", "convex"], edge: "read", text: "After upload, save the authorised object key and metadata in Convex." },
+        ...(stage > 0 ? [{ nodes: ["r2", "cdn", "next"], edge: "delivery", text: "Public reads use assets.dominiotes.com. The CDN serves cached bytes and fetches R2 on a cache miss." }] : []),
+      ].map((step, index, all) => ({ ...step, text: `${index + 1} / ${all.length} · ${step.text}` }))
+      const steps = mode === "upload" ? uploadSteps : stage === 0 ? read : stage === 1 ? job : longJob
+      let index = 0
+      const advance = () => {
+        clearHighlights()
+        const step = steps[index]
+        status.textContent = step.text
+        for (const node of step.nodes) root.querySelectorAll(`[data-tool="${node}"]`).forEach((item) => item.classList.add("is-running"))
+        if (step.edge) root.querySelectorAll(`[data-edge="${step.edge}"]`).forEach((edge) => edge.classList.add("is-running"))
+        index += 1
+        timer = setTimeout(() => {
+          if (index < steps.length) advance()
+          else stop()
+        }, reducedMotion.matches ? 1800 : 1400)
+      }
+      advance()
+    }
+    play.addEventListener("click", () => startWalkthrough("stage"))
+    uploadPlay.addEventListener("click", () => startWalkthrough("upload"))
+
+    // A closed drawer or background tab should not keep a walkthrough running.
+    document.addEventListener("visibilitychange", () => { if (document.hidden) { stop(); closeTool() } })
+    const drawer = root.closest<HTMLElement>("[data-drawer]")
+    if (drawer) new MutationObserver(() => { if (drawer.hidden) { stop(); closeTool() } }).observe(drawer, { attributes: true, attributeFilter: ["hidden"] })
+  })
+</script>
+
+<style>
+  .stack { --stack-green: #8ce6c5; --stack-muted: #a3a1b8; --stack-line: #353148; container: starter-stack / inline-size; font-size: 0.875rem; line-height: 1.55; }
+  .stack h2, .stack h3, .stack p, .stack ul { margin: 0; }
+  .stack button, .stack summary { -webkit-tap-highlight-color: transparent; }
+  .stack button { font: inherit; cursor: pointer; }
+  .stack a { color: var(--stack-green); text-decoration: none; }
+  .stack a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .stack [hidden] { display: none !important; }
+  .stack-intro { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1rem; }
+  .stack-kicker { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--stack-muted); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.06em; }
+  .stack-dot { width: 6px; height: 6px; flex: none; border-radius: 50%; background: var(--stack-green); box-shadow: 0 0 12px #8ce6c530; }
+  .stack-readtime { color: var(--stack-muted); font-size: 0.75rem; }
+  .stage-switch { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.65rem; margin-bottom: 1rem; }
+  .stage-button { display: flex; align-items: center; gap: 0.8rem; min-height: 76px; padding: 1rem; color: var(--stack-muted); border: 1px solid var(--stack-line); border-radius: 0.75rem; text-align: left; background: #171523; transition: border-color 180ms, background 180ms; }
+  .stage-button:hover { border-color: #7e789b; }
+  .stage-button[aria-pressed="true"] { color: var(--stack-green); border-color: #8ce6c580; background: linear-gradient(110deg, #8ce6c512, #8ce6c503); }
+  .stage-number { font-family: var(--font-mono); font-size: 0.8125rem; opacity: 0.7; }
+  .stage-button strong { display: block; color: #f1edf9; font-size: 0.875rem; font-weight: 700; }
+  .stage-button small { display: block; margin-top: 0.1rem; font-size: 0.75rem; }
+  .stage-button svg { margin-left: auto; flex: none; }
+  .hosting-strip { display: flex; align-items: center; flex-wrap: wrap; gap: 0.65rem 1rem; padding: 0.85rem 1rem; margin-bottom: 1rem; border: 1px dashed var(--stack-line); border-radius: 0.7rem; background: #171421; }
+  .hosting-providers { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
+  .hosting-provider { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.45rem 0.65rem; border: 1px solid var(--stack-line); border-radius: 0.4rem; color: #e6dff0; background: #ffffff03; }
+  .hosting-provider strong { display: block; font-size: 0.75rem; font-weight: 600; line-height: 1.3; }
+  .hosting-provider small { display: block; color: var(--stack-muted); font-size: 0.625rem; line-height: 1.3; }
+  .hosting-provider em { margin-left: 0.2rem; color: var(--stack-green); font-size: 0.5625rem; font-style: normal; }
+  .hosting-note { flex-basis: 100%; color: var(--stack-muted); font-size: 0.6875rem; line-height: 1.4; }
+  .architecture { border: 1px solid var(--stack-line); border-radius: 1rem; background: #151320; overflow: hidden; }
+  .architecture-map { min-width: 0; padding: 1.25rem 1.2rem 0.9rem; background-image: radial-gradient(#8b7ed21f 0.65px, transparent 0.65px); background-size: 16px 16px; }
+  .map-heading { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
+  .architecture-change { color: var(--stack-green); font-size: 0.75rem; text-align: right; }
+  .graph-legend { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem 1rem; margin: 0.85rem 0 0.5rem; color: #b5aec5; font-size: 0.6875rem; }
+  .graph-legend > span { display: inline-flex; align-items: center; gap: 0.35rem; }
+  .graph-legend i { width: 15px; border-top: 1.5px solid #8ce6c5; }
+  .graph-legend .legend-identity { border-color: #b9a5ff; }
+  .graph-legend .legend-observe { border-color: #edb7cd; border-top-style: dashed; }
+  .graph-legend small { margin-left: auto; color: var(--stack-muted); font-size: inherit; }
+  .graph { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-areas: "astro clerk cdn sentry" "next data files resend" "posthog queues compute opentelemetry"; align-items: start; gap: 76px 64px; padding: 12px 22px 42px; }
+  .stack[data-stage="0"] .graph { grid-template-areas: ". clerk . sentry" "next data files resend"; }
+  .graph-wires { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+  .graph-connection { color: #83cbb4; transition: opacity 180ms; }
+  .graph-connection--identity { color: #b9a5ff; }
+  .graph-connection--observe { color: #c897b0; opacity: 0.65; }
+  .wire { stroke: currentColor; stroke-width: 1.25; opacity: 0.7; stroke-linejoin: round; }
+  .graph-connection--observe .wire { stroke-dasharray: 4 5; }
+  .connection-label rect { fill: #151320; }
+  .connection-label text { fill: currentColor; font-family: var(--font-mono); font-size: 10px; }
+  .graph-connection--observe .connection-label { opacity: 0; }
+  .graph.has-selection .graph-connection { opacity: 0.12; }
+  .graph.has-selection .graph-connection.is-related { opacity: 1; }
+  .graph.has-selection .is-related .wire { stroke-width: 2; opacity: 1; }
+  .graph.has-selection .is-related .connection-label { opacity: 1; }
+  .graph-connection.is-running { color: var(--stack-green); opacity: 1 !important; }
+  .graph-connection.is-running .wire { stroke-width: 2.5; opacity: 1; stroke-dasharray: 5 5; animation: wire-flow 700ms linear infinite; }
+  .graph-connection.is-running .connection-label { opacity: 1; }
+  .service-node { position: relative; z-index: 1; min-width: 0; border: 1px solid #51485f; border-radius: 0.7rem; background: #1c182a; overflow: hidden; animation: branch-in 250ms ease-out; transition: background-color 180ms, border-color 180ms, box-shadow 180ms; }
+  .service-node--data { border-color: #ff866e65; background: #281d2c; }
+  .service-node--files, .service-node--queues, .service-node--compute, .service-node--cdn { border-color: #ffbf7350; }
+  .service-node--clerk { border-color: #b9a5ff60; }
+  .service-node--sentry { border-color: #edb7cd60; }
+  .service-category { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.15rem 0.5rem; padding: 0.55rem 0.7rem 0; color: #a3a1b8; font-family: var(--font-mono); font-size: 0.625rem; line-height: 1.35; }
+  .service-conditional { color: #8ce6c5; font-family: var(--font-sans); }
+  .service-tool { display: flex; position: relative; align-items: center; gap: 0.55rem; min-height: 90px; width: 100%; min-width: 0; padding: 0.8rem 0.7rem; color: var(--tool-color); background: transparent; text-align: left; border: 0; transition: background 180ms; }
+  .service-tool > span:first-of-type { flex: 1; min-width: 0; }
+  .service-tool:has(.service-address) { display: grid; grid-template-columns: auto 1fr; gap: 0.35rem 0.55rem; }
+  .service-tool:has(.service-address) > span:first-of-type { display: contents; }
+  .service-tool:has(.service-address) strong { grid-column: 2; align-self: center; }
+  .service-tool:has(.service-address) .service-address, .service-tool:has(.service-address) small { grid-column: 1 / -1; margin-top: 0; }
+  .service-tool :global(svg), .service-tool :global(img) { flex-shrink: 0; }
+  .service-tool strong { display: block; color: #f6f1fc; font-size: 0.875rem; font-weight: 650; line-height: 1.35; }
+  .service-tool small { display: block; margin-top: 0.2rem; color: #b5aec5; font-size: 0.6875rem; line-height: 1.35; }
+  .service-node:hover, .service-node:has(.service-tool[aria-expanded="true"]) { background-image: linear-gradient(#ffffff08, #ffffff08); border-color: #7e789b; }
+  .service-node:has(.service-tool:focus-visible) { outline: 2px solid var(--stack-green); outline-offset: 2px; }
+  .service-tool:focus-visible { outline: none; }
+  .service-node:has(.service-tool.is-running) { background: #193329; border-color: var(--stack-green); box-shadow: inset 0 0 0 1px var(--stack-green); }
+  .service-node--choices .service-tool + .service-tool { border-top: 1px dashed #54465f; min-height: 75px; }
+  .service-address { display: block; margin-top: 0.3rem; color: var(--stack-green); font-family: var(--font-mono); font-size: 0.6875rem; line-height: 1.3; overflow-wrap: anywhere; }
+  .service-alternative { position: absolute; right: 7px; top: 4px; color: #a3a1b8; font-size: 0.5625rem; line-height: 1.2; }
+  .service-note { padding: 0.4rem 0.7rem 0.6rem; color: #a3a1b8; font-size: 0.625rem; line-height: 1.4; border-top: 1px solid #ffffff09; }
+  .architecture-note { color: #a3a1b8; font-size: 0.6875rem; line-height: 1.5; }
+  .setup-order { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem 1.2rem; padding-top: 0.65rem; margin-top: 0.5rem; border-top: 1px dashed var(--stack-line); color: #b5aec5; font-size: 0.6875rem; }
+  .setup-order b { display: inline-flex; justify-content: center; width: 16px; margin-right: 0.25rem; color: var(--stack-green); font-weight: 500; }
+  .flow-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem; min-height: 3rem; padding-top: 0.8rem; margin-top: 0.2rem; border-top: 1px dashed var(--stack-line); }
+  .flow-button { display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; flex: none; min-height: 36px; padding: 0.45rem 0.7rem; border: 1px solid #8ce6c545; border-radius: 0.45rem; color: var(--stack-green); background: #8ce6c50a; font-size: 0.75rem !important; }
+  .flow-button:hover { background: #8ce6c517; }
+  .flow-status { color: #b5aec5; font-size: 0.75rem; line-height: 1.4; }
+  .stage-info { padding: 1.3rem; border-top: 1px solid var(--stack-line); background: linear-gradient(145deg, #8ce6c508, transparent 70%); }
+  .stage-eyebrow { display: flex; flex-wrap: wrap; gap: 0.35rem 0.6rem; color: var(--stack-green); font-family: var(--font-mono); font-size: 0.75rem; }
+  .stage-eyebrow span { color: var(--stack-muted); font-family: var(--font-sans); }
+  .stage-info h3 { margin-top: 0.8rem; font-size: 1.35rem; line-height: 1.2; font-weight: 650; letter-spacing: -0.025em; color: #f7f3fc; }
+  .stage-description { margin-top: 0.8rem !important; color: #b7b1c7; font-size: 0.8125rem; }
+  .stage-signal { margin-top: 1.3rem; padding-left: 0.75rem; border-left: 2px solid var(--stack-green); }
+  .stage-signal p { margin-top: 0.3rem; font-size: 0.8125rem; color: #e1dae9; }
+  .stage-measures { margin-top: 1.1rem; }
+  .stage-measures ul { display: grid; gap: 0.4rem; padding: 0; list-style: none; margin-top: 0.5rem; }
+  .stage-measures li { display: flex; align-items: center; gap: 0.5rem; color: #c5bdd2; font-size: 0.8125rem; }
+  .stage-measures li span { width: 14px; height: 5px; background: #8ce6c563; border-radius: 2px; }
+  .stage-next { margin-top: 1.1rem !important; padding-top: 0.8rem; border-top: 1px dashed var(--stack-line); color: var(--stack-muted); font-size: 0.75rem; }
+  .tool-popover { position: fixed; inset: auto; margin: 0; width: min(21rem, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow-y: auto; padding: 1.1rem; border: 1px solid #8ce6c560; border-radius: 0.85rem; background: #211d30; color: #e3d9ee; box-shadow: 0 14px 60px #0009; font-family: var(--font-sans); }
+  .tool-popover-heading { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+  .tool-popover-heading button { display: grid; place-items: center; width: 32px; height: 32px; border: 1px solid var(--stack-line); border-radius: 50%; color: #ece4f5; background: #ffffff06; font-size: 1.25rem; line-height: 1; }
+  .tool-popover h3 { margin: 0.3rem 0 0.7rem; font-size: 1.2rem; color: #fff; font-weight: 650; }
+  .tool-popover p { font-size: 0.8125rem; line-height: 1.6; }
+  .tool-tradeoff { margin: 0.8rem 0; padding-top: 0.75rem; border-top: 1px dashed var(--stack-line); color: #bcb0cc; }
+  .tool-tradeoff p { margin-top: 0.35rem; }
+  .tool-popover > a { font-size: 0.75rem; }
+  .decisions { margin-top: 1.7rem; }
+  .decisions-heading { display: flex; justify-content: space-between; gap: 0.75rem; align-items: center; margin-bottom: 0.9rem; }
+  .decisions-heading > span { font-size: 0.75rem; color: var(--stack-muted); }
+  .decision-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.8rem; align-items: start; }
+  .decision-card { padding: 1.1rem; border: 1px solid var(--stack-line); border-radius: 0.75rem; background: #191623; }
+  .decision-top { display: flex; align-items: center; justify-content: space-between; color: var(--stack-green); }
+  .decision-number { font-family: var(--font-mono); color: #8e829e; font-size: 0.75rem; }
+  .decision-card h3 { margin-top: 0.6rem; font-size: 1rem; font-weight: 650; letter-spacing: -0.025em; color: #f3edf8; }
+  .micro-flow { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin: 0.85rem 0; }
+  .micro-flow > span { padding: 0.15rem 0.5rem; border: 1px solid #54465c; border-radius: 0.3rem; font-size: 0.75rem; color: #d6cbdf; }
+  .micro-flow > i { color: #8b7c9a; font-style: normal; font-size: 0.75rem; }
+  .micro-flow .optional-pill { border-style: dashed; color: var(--stack-muted); }
+  .decision-card > p { color: #b7adc5; font-size: 0.8125rem; line-height: 1.6; }
+  .decision-card details { margin-top: 0.85rem; border-top: 1px dashed var(--stack-line); padding-top: 0.75rem; }
+  .decision-card summary { color: var(--stack-green); font-size: 0.75rem; cursor: pointer; }
+  .detail-body { display: grid; gap: 0.65rem; margin-top: 0.75rem; font-size: 0.8125rem; color: #c2b5cf; }
+  .detail-body a { font-size: 0.75rem; }
+  .payments { margin-top: 1.2rem; border: 1px solid var(--stack-line); border-radius: 0.75rem; background: #171421; }
+  .payments > summary { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1rem 1.2rem; cursor: pointer; list-style: none; }
+  .payments > summary::-webkit-details-marker { display: none; }
+  .payments summary > span:first-child { display: grid; gap: 0.3rem; }
+  .payments summary strong { color: #e6deef; font-size: 0.875rem; font-weight: 600; }
+  .payments-preview { font-size: 0.75rem; color: var(--stack-muted); }
+  .payments-preview > span { display: inline-block; margin-left: 0.5rem; font-size: 1.3rem; color: var(--stack-green); transition: transform 180ms; }
+  .payments[open] .payments-preview > span { transform: rotate(45deg); }
+  .payment-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; border-top: 1px dashed var(--stack-line); padding: 1.2rem; }
+  .payment-logo { display: flex; align-items: center; gap: 0.7rem; color: #f1e8f8; }
+  .payment-grid div p { color: #c2b5cf; margin: 0.6rem 0; font-size: 0.8125rem; }
+  .payment-grid a { font-size: 0.75rem; }
+  .payment-grid .payment-note { grid-column: 1 / -1; color: var(--stack-muted); font-size: 0.75rem; padding-top: 0.8rem; border-top: 1px dashed var(--stack-line); }
+  .stack-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.6rem; padding-top: 1.2rem; color: var(--stack-muted); font-size: 0.75rem; }
+  .stack-footer p { display: flex; align-items: center; gap: 0.5rem; color: #cfc5dc; }
+  .no-script { margin-top: 1rem !important; color: var(--stack-muted); }
+  @keyframes wire-flow { to { stroke-dashoffset: -18; } }
+  @keyframes branch-in { from { opacity: 0; translate: 0 5px; } to { opacity: 1; translate: 0 0; } }
+  .stage-info > div { display: grid; grid-template-columns: 1.3fr 1fr 0.8fr; gap: 0 1.8rem; }
+  .stage-eyebrow, .stage-info h3, .stage-description, .stage-next { grid-column: 1; }
+  .stage-signal { grid-column: 2; grid-row: 1 / 5; margin-top: 0; align-self: center; }
+  .stage-measures { grid-column: 3; grid-row: 1 / 5; margin-top: 0; align-self: center; }
+  .stage-info h3 { font-size: 1.15rem; }
+  @container starter-stack (max-width: 900px) {
+    .graph { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-areas: "astro clerk sentry" "next data files" "posthog queues cdn" "opentelemetry compute resend"; }
+    .stack[data-stage="0"] .graph { grid-template-areas: ". clerk sentry" "next data files" ". . resend"; }
+    .graph-legend small { width: 100%; margin-left: 0; }
+    .stage-info > div { grid-template-columns: 1.1fr 1fr; gap: 0 1.5rem; }
+    .stage-signal { grid-column: 2; grid-row: 1 / 3; }
+    .stage-measures { grid-column: 2; grid-row: 3 / 5; margin-top: 0.6rem; }
+  }
+  @container starter-stack (max-width: 640px) {
+    .hosting-strip { padding: 0.75rem; }
+    .hosting-providers { width: 100%; }
+    .hosting-provider { padding: 0.4rem 0.5rem; }
+    .stack-intro { flex-wrap: wrap; gap: 0.4rem; }
+    .stage-switch { gap: 0.35rem; }
+    .stage-button { display: block; padding: 0.75rem 0.6rem; min-height: 98px; }
+    .stage-button > svg { display: none; }
+    .stage-number { display: block; margin-bottom: 0.3rem; }
+    .stage-button strong { font-size: 0.8125rem; }
+    .stage-button small { font-size: 0.75rem; line-height: 1.25; margin-top: 0.25rem; }
+    .architecture-map { padding: 1rem 0.65rem 0.8rem; }
+    .map-heading { flex-wrap: wrap; gap: 0.3rem; }
+    .graph-legend { gap: 0.4rem 0.7rem; font-size: 0.625rem; }
+    .graph { padding: 12px 16px 40px; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "astro clerk" "next sentry" "data files" "cdn cdn" "queues resend" "compute posthog" "opentelemetry opentelemetry"; gap: 60px 36px; }
+    .stack[data-stage="0"] .graph { grid-template-areas: ". clerk" "next sentry" "data files" ". resend"; }
+    .service-category { padding: 0.5rem 0.55rem 0; font-size: 0.5625rem; }
+    .service-tool { padding: 0.75rem 0.55rem; gap: 0.4rem; }
+    .service-tool :global(svg), .service-tool :global(img) { width: 19px; height: 19px; }
+    .service-tool strong { font-size: 0.75rem; }
+    .service-tool small, .service-address { font-size: 0.625rem; }
+    .service-note { font-size: 0.5625rem; padding-inline: 0.55rem; }
+    .connection-label text { font-size: 9px; }
+    .graph-connection:not(.is-related):not(.is-running) .connection-label { opacity: 0; }
+    .graph-connection--identity .connection-label, .graph-connection[data-edge="visit"] .connection-label, .graph-connection[data-edge="read"] .connection-label { opacity: 1 !important; }
+    .setup-order { gap: 0.35rem 0.8rem; }
+    .flow-controls { align-items: flex-start; flex-direction: column; gap: 0.5rem; }
+    .flow-button { min-height: 44px; }
+    .stage-info { padding: 1rem; }
+    .stage-info > div { display: block; }
+    .stage-info h3 { max-width: 22ch; font-size: 1.3rem; }
+    .stage-signal { margin-top: 1rem; }
+    .stage-measures { margin-top: 0.85rem; }
+    .stage-measures ul { display: flex; flex-wrap: wrap; gap: 0.4rem 0.9rem; }
+    .stage-next { margin-top: 0.8rem !important; }
+    .decisions-heading { align-items: flex-start; flex-direction: column; gap: 0.2rem; }
+    .decision-grid { grid-template-columns: 1fr; }
+    .decision-card { padding: 1rem; }
+    .payments > summary { padding: 1rem; align-items: flex-start; flex-direction: column; gap: 0.4rem; }
+    .payments-preview { width: 100%; display: flex; align-items: center; justify-content: space-between; }
+    .payment-grid { grid-template-columns: 1fr; padding: 1rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .stack *, .stack *::before, .stack *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  }
+</style>
